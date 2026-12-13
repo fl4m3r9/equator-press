@@ -1,0 +1,103 @@
+<nav class="topbar" aria-label="Main">
+  <div class="tb-in">
+    <a class="brand notr" href="#top" id="brand" aria-label="Winning Condo Screener, back to top"><span class="brand-full">Winning Condo Screener</span><span class="brand-short" aria-hidden="true">WCS</span></a>
+    <div class="tb-search"><label for="q" class="sr">Search</label>
+      <input id="q" type="search" list="qlist" autocomplete="off" placeholder="Project, MRT or D1–D28"><datalist id="qlist"></datalist></div>
+    <button type="button" class="tb-btn" id="slBtn" aria-label="Shortlist">★ <span id="slN">0</span></button>
+    <button id="lang" class="tb-btn notr" type="button" aria-label="Switch language">中文</button>
+  </div>
+</nav>
+<div class="wrap" id="top">
+  <header>
+    <div class="eyebrow" id="asof">Singapore private condos · URA caveats</div>
+    <h1>Winning Condo Screener</h1>
+    <p class="lede">Ranks 3-bedroom-and-up condos on what past owners actually made, how easily units resell, walking distance to MRT, shopping nearby and primary schools. Tap a project for its verdict, prices by floor and every seller's return. Tap ☆ to shortlist and compare.</p>
+  </header>
+
+  <section class="nav-block" aria-label="Browse">
+    <div class="tabs" role="tablist" aria-label="Stage">
+      <button type="button" role="tab" data-stage="done" aria-selected="true">Completed</button>
+      <button type="button" role="tab" data-stage="uc" aria-selected="false"><span class="lg">Under construction</span><span class="sm">New launches</span></button>
+      <button type="button" role="tab" data-stage="all" aria-selected="false">All</button>
+      <button type="button" role="tab" data-stage="sl" aria-selected="false">★ Shortlist</button>
+    </div>
+    <select id="stage" hidden><option value="done">Completed</option><option value="uc">Under construction / just completed</option><option value="all">All</option></select>
+    <div class="quick" role="group" aria-label="Quick filters">
+      <button type="button" class="qf" data-qf="win" aria-pressed="false">Winning only</button>
+      <button type="button" class="qf" data-qf="mrt5" aria-pressed="false">≤ 5 min to MRT</button>
+      <button type="button" class="qf" data-qf="hot" aria-pressed="false">Popular school</button>
+      <button type="button" class="qf" data-qf="fh" aria-pressed="false">Freehold</button>
+      <button type="button" class="qf" data-qf="psf2k" aria-pressed="false">Under $2,000 psf</button>
+      <button type="button" class="qf more-f" id="ftoggle" aria-expanded="false" aria-controls="filters">More filters</button>
+    </div>
+    <div class="qhint" id="qhint" role="status"></div>
+  </section>
+
+  <section class="filters collapsed" id="filters" aria-label="Screening filters">
+    <div class="f"><label for="weights">Score weighting</label><select id="weights"><option value="yours">My priorities</option><option value="tested">Backtested weights</option></select></div>
+    <div class="f"><label for="sort">Sort by</label><select id="sort"><option value="score">Score</option><option value="profit">Sellers' profit</option><option value="resale12">Sales, last 12 months</option><option value="walk">Shortest walk to MRT</option><option value="mall">Closest to a mall</option><option value="cagr">Price growth a year</option><option value="yield">Rental yield</option><option value="up">Easiest for upgraders</option><option value="disc">Discount to new launch</option><option value="psfAsc">Lowest 3BR+ psf</option></select></div>
+    <div class="f"><label for="mrt">Max walk to MRT <output id="mrtO"></output></label><input id="mrt" type="range" min="200" max="2000" step="100" value="900"></div>
+    <div class="f"><label for="minScore">Min score <output id="minO"></output></label><input id="minScore" type="range" min="0" max="90" step="5" value="0"></div>
+    <div class="f"><label for="region">Region</label><select id="region"><option value="">All regions</option><option value="CCR">CCR (core central)</option><option value="RCR">RCR (city fringe)</option><option value="OCR">OCR (suburban)</option></select></div>
+    <div class="f"><label for="tenure">Tenure</label><select id="tenure"><option value="">All tenures</option><option value="fh">Freehold / 999-yr</option><option value="lh">99-yr leasehold</option></select></div>
+    <div class="f toggles">
+      <label class="chk"><input id="big" type="checkbox" checked> At least 200 units</label>
+      <label class="chk"><input id="school" type="checkbox" checked> Primary school within 1 km</label>
+      <label class="chk"><input id="hot" type="checkbox"> Popular school within 1 km</label>
+      <label class="chk"><input id="ec" type="checkbox" checked> Include ECs</label>
+      <label class="chk"><input id="old" type="checkbox"> Include leasehold over 15 years old</label>
+    </div>
+    <div class="f fbtns"><button type="button" class="fbtn" id="showall">Show all 2,000+ projects</button><button type="button" class="fbtn ghost" id="resetf">Back to my criteria</button></div>
+  </section>
+
+
+  <section class="compare" id="compare" hidden aria-label="Compare shortlist"></section>
+  <div class="summary"><h2 id="listTitle">Ranked results</h2><span class="counts" id="counts"></span></div>
+  <div class="legend" aria-hidden="true"><span><i class="k1"></i>Profit</span><span><i class="k2"></i>Liquidity</span><span><i class="k3"></i>MRT</span><span><i class="k4"></i>Amenities</span><span><i class="k5"></i>Schools</span></div>
+  <div class="list" id="list"><p class="loading">Loading transactions…</p></div>
+  <button class="more" id="more" hidden>Show 30 more</button>
+
+  <details class="panel" id="profile">
+    <summary>Your buying profile</summary>
+    <p class="meta">Used for the fair-price check. Past sellers' returns use first-property costs and the stamp duty rates in force when they bought.</p>
+    <div class="grid">
+      <div class="f"><label for="buyer">Buyer</label><select id="buyer">
+        <option value="sc1">Singapore citizen, 1st property</option><option value="sc2">Singapore citizen, 2nd property</option><option value="sc3">Singapore citizen, 3rd+ property</option>
+        <option value="pr1">PR, 1st property</option><option value="pr2">PR, 2nd property</option><option value="pr3">PR, 3rd+ property</option><option value="fr">Foreigner</option></select></div>
+      <div class="f"><label for="rate">Interest / cost of capital (% a year)</label><input id="rate" type="number" step="0.1" value="2.5"></div>
+      <div class="f"><label for="ltv">Loan-to-value (%)</label><input id="ltv" type="number" step="5" value="75"></div>
+      <div class="f"><label for="tenor">Loan tenure (years)</label><input id="tenor" type="number" value="25"></div>
+      <div class="f"><label for="legal">Legal fees per side ($)</label><input id="legal" type="number" step="500" value="8000"></div>
+      <div class="f"><label for="agentB">Agent fee buying (%)</label><input id="agentB" type="number" step="0.5" value="1"></div>
+      <div class="f"><label for="agentS">Agent fee selling (%)</label><input id="agentS" type="number" step="0.5" value="1"></div>
+      <div class="f toggles"><label class="chk"><input id="duty" type="checkbox" checked> Include stamp duties (BSD, ABSD, SSD)</label></div>
+    </div>
+  </details>
+
+  <details class="panel" id="btpanel">
+    <summary>Does the score work? 2021–2026 backtest</summary>
+    <div class="method-body" id="bt"></div>
+  </details>
+
+  <details class="panel">
+    <summary>How the score works</summary>
+    <div class="method-body">
+      <p>Every private condo and EC with 3-bedroom-and-up units is scored. By default the list hides leasehold projects completed before 2012 (over 15 years old); freehold and 999-year projects have no age limit. All need units of 861 sq ft or more. By default projects need at least 200 units; where the unit count has not been checked, at least 25 resales in 5 years stands in for that.</p>
+      <div class="tw"><table id="wtable">
+        <tr><th>Pillar</th><th>Mine</th><th>Backtested</th><th>Completed projects</th><th>Under construction</th></tr>
+        <tr><td>Profit</td><td>30</td><td>25</td><td>Sellers' median net profit as a % of their purchase price (2/3 of the pillar, full at 30%) and share of sellers in profit (1/3). Purchases come from caveats since mid-2017; with fewer than 5 found, launch-price estimates are added at half weight. With under 3 in total, estimated from the project's past growth rate.</td><td>Same, from matched sub-sales. With fewer than 3, estimated from the launch premium over nearby resale (at most 24 of 30, as it is only an estimate).</td></tr>
+        <tr><td>Liquidity</td><td>25</td><td>30</td><td>Resales in the last 12 months: half on the count (full at 40), half on the share of units (full at 5% a year)</td><td>Share of units sold and recent sales (full once 90% is sold), scaled down for projects under 300 units</td></tr>
+        <tr><td>Near MRT</td><td>20</td><td>10</td><td colspan="2">Walking distance to the nearest MRT exit: full within 400 m, zero beyond 1.2 km</td></tr>
+        <tr><td>Shopping & amenities</td><td>15</td><td>10</td><td colspan="2">Nearest shopping mall (60%, full within 500 m), nearest supermarket (20%, full within 300 m), nearest hawker centre (20%, full within 400 m)</td></tr>
+        <tr><td>Primary schools</td><td>10</td><td>25</td><td colspan="2">Any primary school within 1 km (60%), a popular one within 1 km (40%)</td></tr>
+      </table></div>
+      <p>Sellers' costs: buyer's stamp duty at the rates in force when they bought (no ABSD, as a first property), your interest rate as cost of capital, legal and agent fees from your profile, and seller's stamp duty where the hold was short. Rental yield, price against new launches, the HDB upgrader check, upcoming supply and new MRT lines are shown in each fact sheet and flags but don't count towards the score. Popular schools are those that balloted at Phase 2A, 2B or 2C in the 2025 P1 exercise. Verdicts: <b class="win">Winning</b> 75+, <b class="watch">Watchlist</b> 55–74, <b class="avoid">Avoid</b> below 55. A project where at least 5 real resales show sellers losing money is capped at Avoid.</p>
+    </div>
+  </details>
+
+  <details class="panel about">
+    <summary>About the data</summary>
+    <p>URA caveats (archive since mid-2017) and rental contracts, URA private residential price index, URA pipeline and developer sales, HDB resale prices, MOE school list, 2025 P1 ballot results (sgschooling.com), NEA hawker centres, SFA supermarkets, OneMap and OpenStreetMap walking routes. Floors are 5-level bands and unit type is inferred from size. Completion years and unit counts marked “checked” come from property portals; others are estimates. Updated monthly. Not financial advice.</p>
+  </details>
+</div>
+<button type="button" class="totop" id="totop" aria-label="Back to top" hidden>↑</button>
