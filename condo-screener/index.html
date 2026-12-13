@@ -18,8 +18,6 @@ main{max-width:980px;margin:0 auto;padding:28px 20px 48px}a{color:inherit}
 header{text-align:center;border-bottom:3px double var(--rule);padding-bottom:14px;margin-bottom:28px}
 header .logo{font:700 clamp(40px,8vw,72px)/1 "UnifrakturCook",serif;margin:0;text-decoration:none;display:inline-block}
 header p{font:500 13px "Archivo Narrow",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:10px 0 0}
-nav{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin-top:10px;font:700 13px "Archivo Narrow",sans-serif;letter-spacing:.08em;text-transform:uppercase}
-nav a{text-decoration:none}nav a:hover{color:var(--red)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px}
 .card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--hair);border-top:4px solid var(--rule);padding:22px;color:inherit;text-decoration:none;transition:transform .15s}
 .card:hover{transform:translateY(-2px);border-top-color:var(--red)}
@@ -33,6 +31,7 @@ h2 .tag{font:700 16px 'Archivo Narrow',sans-serif;letter-spacing:.04em;color:var
 .go{font:700 14px "Archivo Narrow",sans-serif;letter-spacing:.06em;text-transform:uppercase}
 article{max-width:680px;margin:0 auto}article h1{font:800 clamp(30px,5vw,40px)/1.15 "Playfair Display",serif;margin:0 0 6px}
 main > .welcome{max-width:680px;margin:0 auto 28px;text-align:center;font-size:19px;line-height:1.5}
+.cta{display:inline-block;padding:12px 20px;background:var(--ink);color:var(--bg);font:700 15px 'Archivo Narrow',sans-serif;letter-spacing:.08em;text-transform:uppercase;text-decoration:none}.cta:hover{background:var(--red)}
 article ul{padding-left:20px;margin:0}article li{margin:0 0 10px}.intro{font-size:19px}
 article h2{font:800 22px/1.2 "Playfair Display",serif;margin:28px 0 6px}.small{font-size:14px;color:var(--mute)}
 footer{margin-top:36px;border-top:1px solid var(--hair);padding-top:12px;font-size:13px;color:var(--mute);text-align:center}
@@ -73,10 +72,13 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')s.classList.
 <main>
 <header><a class="logo" href="/">xyzack fun space</a><p>Daily news, tools and more · 新闻 · 工具 · updated every morning</p>
 </header>
-<div class="screener">
-<p class="small" style="margin:0 0 8px">新加坡赢家公寓筛选器 · <a href="https://claude.ai/artifact/LZf9tJ6dNKnpQtjTJRZByL" target="_blank" rel="noopener">Open full screen ↗</a></p>
-<iframe src="https://claude.ai/artifact/LZf9tJ6dNKnpQtjTJRZByL" title="SG Winning Condo Screener" loading="lazy" style="width:100%;height:calc(100vh - 120px);min-height:640px;border:1px solid var(--hair);background:#fff"></iframe>
-</div>
+<article>
+<h1>SG Winning Condo Screener</h1>
+<p class="small">新加坡赢家公寓筛选器</p>
+<p>Ranks Singapore condos on what actually made owners money: resale gains, rental yield, price versus the area, MRT and school access, and upcoming supply. Filter by budget, district, tenure and age, then open any project for its price grid by unit type and floor. Built on URA and HDB public data.</p>
+<p><a class="cta" href="https://claude.ai/artifact/LZf9tJ6dNKnpQtjTJRZByL" target="_blank" rel="noopener">Open the screener ↗</a></p>
+<p class="small">Opens in a new tab. Nothing here is financial advice. Do your own homework, then do it again.</p>
+</article>
 <footer>Summaries and analysis written in our own words; every story links its sources. Not affiliated with any news publisher.<br>
-© 2026 xyzack fun space · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · Updated 14 Dec 2026, 02:28 SGT</footer>
+© 2026 xyzack fun space · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · Updated 14 Dec 2026, 02:29 SGT</footer>
 </main></body></html>
