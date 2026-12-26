@@ -48,7 +48,7 @@ document.addEventListener('click',function(e){if(s.classList.contains('open')&&!
 document.addEventListener('keydown',function(e){if(e.key==='Escape')s.classList.remove('open')});})();</script>
 <!-- condo-screener-full -->
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap">
 <style>
 /* Layout: filter strip, then ranked project rows; tapping a row opens its fact sheet + price grid (unit type × floor band) */
 :root{
@@ -241,6 +241,137 @@ table.cmp th{position:static}
 
 table.cmp td:first-child,table.cmp th:first-child{position:sticky;left:0;background:var(--surface);z-index:1}
 table.cmp th:first-child{background:var(--bg)}
+
+/* ---------- readability layer: one ranked ledger, labelled numbers, tabbed fact sheet ---------- */
+:root{--mono:var(--body);--band:#f6f9f8;--num:#0c1a16}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--band:#1a2723;--num:#f1f7f5}}
+:root[data-theme="dark"]{--band:#1a2723;--num:#f1f7f5}
+body{line-height:1.55;font-variant-numeric:tabular-nums}
+.eyebrow{font-family:var(--body);font-size:13px;letter-spacing:0;text-transform:none;color:var(--muted);font-weight:500}
+.lede{font-size:16px;line-height:1.6}
+.f label{text-transform:none;letter-spacing:0;font-size:13px}
+.f output{font-family:var(--body);font-weight:600}
+.counts{font-family:var(--body);font-size:14px}
+
+/* the list is one surface, rows divided by hairlines */
+.list{gap:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.list.empty{background:none;border:0}
+.list>.loading,.list>.meta{padding:16px 20px;margin:0}
+.card{border:0;border-radius:0;border-bottom:1px solid var(--line);overflow:visible}
+.card:last-child{border-bottom:0}
+.card.open{box-shadow:inset 4px 0 0 var(--accent)}
+.card>.row{padding:16px 20px 16px 52px;display:grid;grid-template-columns:30px minmax(0,1fr) auto 92px;column-gap:16px;row-gap:10px;align-items:center}
+.card.open>.row{background:var(--accent-soft)}
+.star{top:50%;transform:translateY(-50%);left:10px}
+.card.open .star{top:18px;transform:none}
+.rank{font-family:var(--display);font-weight:600;font-size:15px;color:var(--muted);text-align:right;align-self:center}
+.who{min-width:0}
+.name{font-size:18px}
+.meta{font-size:13.5px;line-height:1.45;margin-top:2px}
+.hlm{color:var(--accent);font-weight:600}
+.mets{display:grid;grid-template-columns:repeat(5,82px);column-gap:6px}
+.m{display:grid;gap:1px;align-content:start;min-width:0}
+.ml{font-size:12px;color:var(--muted);line-height:1.3;white-space:nowrap}
+.mv{font-size:15.5px;font-weight:600;color:var(--num);white-space:nowrap}
+.mv.na{color:var(--muted);font-weight:400}
+.mv.neg{color:var(--bad)}
+.score{display:grid;justify-items:end;gap:2px;align-content:center}
+.score .num{font-size:34px;color:inherit}
+.score .vd{font-size:13px;font-weight:600}
+.score .track{width:64px;height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin-top:3px}
+.score .track i{display:block;height:100%;background:currentColor}
+.score.win{color:var(--good)}.score.watch{color:var(--warn)}.score.avoid{color:var(--bad)}
+.pill{font-family:var(--body);font-size:12px;letter-spacing:0;text-transform:none;font-weight:600}
+@media (max-width:980px){
+  .card>.row{grid-template-columns:26px minmax(0,1fr) 80px}
+  .mets{grid-column:2/-1;grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+@media (max-width:560px){
+  .card>.row{padding:14px 14px 14px 46px;column-gap:10px;grid-template-columns:minmax(0,1fr) 64px}
+  .rank{display:none}
+  .mets{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr));row-gap:8px}
+  .score .num{font-size:28px}
+  .star{left:6px}
+}
+
+/* fact sheet */
+.detail{padding:0 20px 24px;gap:20px;border-top:1px solid var(--line);background:var(--surface)}
+.dtabs{display:flex;gap:2px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:0 20px;position:sticky;top:58px;z-index:5;background:var(--surface)}
+.dtabs::-webkit-scrollbar{display:none}
+.dtabs button{font:inherit;font-size:14.5px;font-weight:600;padding:13px 14px 11px;border:0;border-bottom:3px solid transparent;background:none;color:var(--muted);cursor:pointer;white-space:nowrap;margin-bottom:-1px}
+.dtabs button:hover{color:var(--ink)}
+.dtabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
+.dtabs button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+.dpanel{display:grid;gap:22px}
+.dpanel[hidden]{display:none}
+.detail h3{font-size:17px}
+.blk{display:grid;gap:10px;align-content:start}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+@media (max-width:760px){.two{grid-template-columns:1fr;gap:22px}.facts.cols{grid-template-columns:1fr!important}}
+
+.pillars{gap:14px 20px}
+.p .lab{font-size:13.5px;color:var(--ink);font-weight:500}
+.p .lab b{font-family:var(--body);font-weight:700}
+.bar{height:8px;border-radius:4px}
+.p .why{font-family:var(--body);font-size:13px;line-height:1.4}
+.flag{font-size:13px;padding:4px 10px;border-radius:999px}
+
+.keys{gap:12px}
+.keys>div{background:var(--band);border:0;border-radius:10px;padding:14px 16px;gap:4px}
+.keys span{font-size:13px;letter-spacing:0;text-transform:none;font-weight:500}
+.keys b{font-size:24px}
+.keys small{font-size:12.5px;line-height:1.4}
+
+/* facts read as label : value rows */
+.facts{display:grid;grid-template-columns:1fr;gap:0;margin:0}
+.facts.cols{grid-template-columns:1fr 1fr;column-gap:32px}
+.facts>div{display:grid;grid-template-columns:minmax(110px,40%) minmax(0,1fr);column-gap:16px;padding:10px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.facts dt{grid-column:1;grid-row:1/span 4;font-size:13.5px;letter-spacing:0;text-transform:none;color:var(--muted);line-height:1.4}
+.facts dd{grid-column:2;font-weight:500;line-height:1.45}
+.facts dd.sub,.sub{font-size:13px;margin-top:2px}
+.tag{font-family:var(--body);font-size:11.5px;letter-spacing:0;text-transform:none;font-weight:600;padding:1px 7px;border-radius:999px}
+
+/* fair-price check */
+.calc{padding:18px;gap:14px;border:0;background:var(--band);border-radius:12px}
+.calc .f label{font-size:13px}
+.calc-out{padding-bottom:12px;border-bottom:1px solid var(--line)}
+.calc-out .lab{font-size:13px;letter-spacing:0;text-transform:none}
+.calc-out b{font-size:26px;display:block;margin:2px 0}
+.calc .facts.small{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px 20px}
+.calc .facts.small>div{display:block;border:0;padding:0}
+.calc .facts.small dt{font-size:13px}
+.calc .facts.small dd{font-size:16px;font-weight:600}
+.calc .facts.small dd.sub{font-size:12.5px;font-weight:400}
+
+/* tables */
+.tw{border-radius:10px}
+table{font-size:14px}
+th,td{padding:9px 12px}
+th{font-size:12.5px;letter-spacing:0;text-transform:none;font-weight:600;color:var(--muted)}
+td.c b{font-family:var(--body);font-weight:700;font-size:15px}
+td.c span{font-size:12.5px;line-height:1.4}
+table.fgrid td:first-child b{font-weight:600}
+table.txn th{position:static}
+table.txn tr.grp th{font-size:13px;color:var(--ink);background:var(--surface);border-bottom:1px solid var(--line);padding-top:10px}
+table.txn tr.grp th+th,table.txn td:nth-child(8),table.txn tr:not(.grp) th:nth-child(8){border-left:2px solid var(--line)}
+table.txn td:nth-child(n+8){background:var(--band)}
+table.txn td:nth-child(4),table.txn td:nth-child(5),table.txn td:nth-child(6),table.txn td:nth-child(n+9),
+table.txn tr:not(.grp) th:nth-child(4),table.txn tr:not(.grp) th:nth-child(5),table.txn tr:not(.grp) th:nth-child(6),table.txn tr:not(.grp) th:nth-child(n+9){text-align:right}
+table.txn tbody tr:hover td{background:var(--accent-soft)}
+.seg button{border-radius:999px;padding:6px 14px}
+.detail .meta{font-size:13px;line-height:1.55;max-width:90ch}
+.sub-h{text-transform:none;letter-spacing:0}
+details.panel summary{font-size:17px}
+table.cmp td,table.cmp th{white-space:normal}
+.score{grid-row:1;grid-column:4}
+table.txn th,table.txn td{padding:9px 9px}
+@media (max-width:980px){.card>.row .score{grid-column:3}.mets{grid-row:2}}
+@media (max-width:560px){.card>.row .score{grid-column:2}.keys{grid-template-columns:1fr 1fr}.keys b{font-size:20px}.keys>div{padding:12px}.detail{padding:0 14px 20px}.dtabs{margin:0 -14px;padding:0 14px}}
+.list{overflow:clip}
+.ml{white-space:normal}
+.dtabs{top:61px}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
 </style>
 <nav class="topbar" aria-label="Main">
   <div class="tb-in">
@@ -297,7 +428,6 @@ table.cmp th:first-child{background:var(--bg)}
 
   <section class="compare" id="compare" hidden aria-label="Compare shortlist"></section>
   <div class="summary"><h2 id="listTitle">Ranked results</h2><span class="counts" id="counts"></span></div>
-  <div class="legend" aria-hidden="true"><span><i class="k1"></i>Profit</span><span><i class="k2"></i>Liquidity</span><span><i class="k3"></i>MRT</span><span><i class="k4"></i>Amenities</span><span><i class="k5"></i>Schools</span></div>
   <div class="list" id="list"><p class="loading">Loading transactions…</p></div>
   <button class="more" id="more" hidden>Show 30 more</button>
 
@@ -486,7 +616,8 @@ const ZH_EXACT={
 "Out of reach for most HDB upgraders":"多数组屋升级族难以负担","Low rental yield":"租金回报偏低","Completion year approximate":"竣工年份为估计",
 "Very liquid":"流动性很高","Strong price growth":"价格涨幅强劲","Affordable for nearby HDB upgraders":"附近组屋升级族负担得起","Close to nearby resale prices":"接近附近转售价",
 "no benchmark":"无对比数据","no rent data":"无租金数据","no HDB nearby":"附近无组屋","no pipeline":"无新供应","no other supply":"无其他供应","no deals":"无成交","no recent contracts":"近期无租约",
-"Loading transactions…":"正在加载成交数据…"
+"Loading transactions…":"正在加载成交数据…",
+"Summary":"概览","Prices":"价格","Sales and returns":"成交与回报","Project and location":"项目与地段","Growth / yr":"年涨幅","Resales / yr":"年转售","Yield":"回报率","vs 5-rm HDB":"对比五房组屋","Vs resale":"对比转售","This sale":"本次成交","Seller's purchase and return":"卖家买入与回报","n/a":"无"
 };
 const MZ={Jan:1,Feb:2,Mar:3,Apr:4,May:5,Jun:6,Jul:7,Aug:8,Sep:9,Oct:10,Nov:11,Dec:12};
 const ZH_RULES=[
@@ -768,15 +899,22 @@ function renderList(){
   $("minO").textContent=$("minScore").value;
   const rows=filtered(), win=rows.filter(p=>p.sc.total>=75).length;
   $("counts").textContent=`${rows.length} projects · ${win} winning`;
-  $("list").innerHTML=rows.slice(0,shown).map(p=>{
+  const met=(lab,val,c="")=>`<div class="m"><span class="ml">${lab}</span><span class="mv ${val==null?"na":c}">${val==null?"n/a":val}</span></div>`;
+  $("list").classList.toggle("empty",!rows.length);
+  $("list").innerHTML=rows.slice(0,shown).map((p,i)=>{
     const [v,c]=verdict(p.sc.total);
-    return `<article class="card" id="p${p.id}"><button type="button" class="star" data-star="${esc(p.name)}" aria-pressed="${SL.has(p.name)}" aria-label="${SL.has(p.name)?"Remove from":"Add to"} shortlist">${SL.has(p.name)?"★":"☆"}</button>
+    const mets=met("3BR+ psf",p.psfNow?"$"+p.psfNow.toLocaleString():null)+(p.uc
+      ?met("Units sold",p.soldPct!=null?pct(p.soldPct,0):null)+met("Vs resale",p.premium!=null?spct(p.premium):null,p.premium!=null&&p.premium>0.15?"neg":"")
+      :met("Growth / yr",p.cagr!=null?pct(p.cagr):null,p.cagr!=null&&p.cagr<0?"neg":"")+met("Resales / yr",p.resale12!=null?String(p.resale12):null))
+      +met("Yield",p.yield!=null?pct(p.yield):null)+met("vs 5-rm HDB",p.upRatio!=null?p.upRatio+"×":null);
+    return `<article class="card${openId===p.id?" open":""}" id="p${p.id}"><button type="button" class="star" data-star="${esc(p.name)}" aria-pressed="${SL.has(p.name)}" aria-label="${SL.has(p.name)?"Remove from":"Add to"} shortlist">${SL.has(p.name)?"★":"☆"}</button>
       <button class="row" data-id="${p.id}" aria-expanded="${openId===p.id}">
-        <div style="min-width:0"><div class="name">${esc(p.name)}</div>
+        <span class="rank notr" aria-hidden="true">${i+1}</span>
+        <div class="who"><div class="name">${esc(p.name)}</div>
           <div class="meta">D${p.district} ${p.seg} · ${p.fh?"Freehold":p.type==="EC"?"EC":"99-yr"} · ${p.uc?(p.top<=Math.floor(D.asOf/12)?"Recently completed, TOP ~"+p.top:"Under construction, TOP ~"+p.top):p.top?"TOP "+yr(p):"age unknown"}${p.units?" · "+p.units.toLocaleString()+" units":""} · ${esc(p.walkMrt||p.mrt)} ${mins(walkM(p))} min walk</div>
-          <div class="chips">${QF.type==="st"?`<span class="chip hl">${stDist(p).toLocaleString()} m to ${esc(QF.name)}</span>`:""}<span class="chip">${p.psfNow?"$"+p.psfNow.toLocaleString()+" psf":"psf n/a"}</span>${p.uc?`${p.soldPct!=null?`<span class="chip">${pct(p.soldPct,0)} sold</span>`:""}${p.premium!=null?`<span class="chip">${spct(p.premium)} vs resale</span>`:""}`:`<span class="chip">${pct(p.cagr)}/yr</span><span class="chip">${p.resale12} resales/yr</span>`}${p.yield!=null?`<span class="chip">${pct(p.yield)} yield</span>`:""}${p.upRatio!=null?`<span class="chip">${p.upRatio}× HDB</span>`:""}</div></div>
-        <div class="score"><span class="num">${p.sc.total}</span><span class="pill ${c}">${v}</span></div>
-        <div class="mini" aria-hidden="true">${Object.keys(MAXP).map((k,i)=>`<i class="b${i+1}" style="width:${wv(p.sc.s,k)}%"></i>`).join("")}</div>
+          ${QF.type==="st"?`<div class="meta hlm">${stDist(p).toLocaleString()} m to ${esc(QF.name)}</div>`:""}</div>
+        <div class="mets">${mets}</div>
+        <div class="score ${c}"><span class="num">${p.sc.total}</span><span class="vd">${v}</span><span class="track" aria-hidden="true"><i style="width:${p.sc.total}%"></i></span></div>
       </button>${openId===p.id?detail(p):""}</article>`}).join("")||(VIEW==="sl"?`<p class="meta">Your shortlist is empty. Tap ☆ on any project to add it here and compare side by side.</p>`:`<p class="meta">Nothing matches. Try a longer walk, clear a quick filter, or turn off the school filters.</p>`);
   $("more").hidden=rows.length<=shown;
   tr($("list")); tr($("more")); tr($("counts"));
@@ -871,6 +1009,16 @@ function locFacts(p,w){
       <div><dt>Nearest hawker centre</dt><dd>${p.hawk?esc(p.hawk)+" · "+p.hawkM.toLocaleString()+" m":"n/a"}</dd></div>
       <div><dt>Primary schools ≤1 km</dt><dd>${p.schools.length?p.schools.map(s=>`${esc(s[0])} ${s[1]} m${s[2]?` <span class="tag">${s[2]>=2?"very popular":"popular"}</span>`:""}`).join("<br>"):"None"}</dd></div>`;
 }
+/* fact sheet split into tabs so one open project is a screen, not a scroll */
+let detailTab={};
+const DTABS=[["ov","Summary"],["px","Prices"],["tx","Sales and returns"],["pj","Project and location"]];
+function sheet(p,P){
+  const cur=detailTab[p.id]||"ov";
+  return `<div class="detail">
+    <div class="dtabs" role="tablist" aria-label="Fact sheet">${DTABS.map(([k,l])=>`<button type="button" role="tab" id="dt${k}${p.id}" data-dt="${k}" data-pid="${p.id}" aria-selected="${k===cur}" tabindex="${k===cur?0:-1}" aria-controls="dp${k}${p.id}">${l}</button>`).join("")}</div>
+    ${DTABS.map(([k])=>`<div class="dpanel" role="tabpanel" id="dp${k}${p.id}" aria-labelledby="dt${k}${p.id}"${k===cur?"":" hidden"}>${P[k]}</div>`).join("")}
+  </div>`;
+}
 function detail(p){
   if(p.uc)return detailUC(p);
   const sc=p.sc, tx=byProj[p.id]||[], now=D.asOf, w=walkM(p);
@@ -888,8 +1036,8 @@ function detail(p){
   const rents=Object.entries(p.rent).filter(([b])=>+b>=3).map(([b,[r,c]])=>`${b}BR ${dollars(r)} (${c})`).join(" · ")||"No recent 3BR+ contracts";
   const liqWhy=p.resale12+" resales in 12 mths"+(p.units?", "+pct(p.resale12/p.units)+" of units":"");
   const loc=locFacts(p,w);
-  return `<div class="detail">
-    <div class="pillars">
+  return sheet(p,{
+    ov:`<div class="pillars">
       ${bar("Profit","pro",sc.proWhy)}
       ${bar("Liquidity","liq",liqWhy)}
       ${bar("Near MRT","mrt",w+" m walk")}
@@ -897,41 +1045,50 @@ function detail(p){
       ${bar("Primary schools","sch",p.hotSchools?"popular school ≤1 km":p.nSchools?"school ≤1 km":"none ≤1 km")}
     </div>
     <div class="flags">${sc.flags.map(([t,r])=>`<span class="flag ${r?"red":""}">${esc(t)}</span>`).join("")}</div>
-    <details class="part" open><summary>Project information</summary>
-      <dl class="facts">${projFacts(p,`<div><dt>Completion</dt><dd>${p.top?yr(p)+({verified:" (checked)",lease:" (from lease)",launch:" (from launch)",approx:" (approximate)"}[p.topsrc]||""):"Unknown"}</dd></div>`)}</dl>
-      <h4 class="sub-h">Location</h4><dl class="facts">${loc}</dl>
-    </details>
-    <details class="part" open><summary>Financial information</summary>
     <div class="keys">
       <div><span>Sellers in profit</span><b class="${matched.length?(wins/matched.length>=0.8?"pos":wins/matched.length<0.5?"neg":""):""}">${matched.length?wins+" of "+matched.length:"n/a"}</b><small>${real.length>=3?"matched resales":"incl. launch estimates"} · ${covText(p)}</small></div>
       <div><span>Median net ROI a year</span><b class="${medAnn==null?"":cls(medAnn)}">${medAnn==null?"n/a":(medAnn*100).toFixed(1)+"%"}</b><small>after costs</small></div>
       <div><span>3BR+ psf</span><b>${p.psfNow?"$"+p.psfNow.toLocaleString():"n/a"}</b><small>${p.psfThen?"5 yrs ago $"+p.psfThen.toLocaleString():""}</small></div>
       <div><span>Rental yield</span><b>${p.yield!=null?pct(p.yield):"n/a"}</b><small>${p.rent["3"]?"3BR "+dollars(p.rent["3"][0])+"/mo":""}</small></div>
     </div>
-    <dl class="facts">
+    <h3>Prices and market</h3>
+    <dl class="facts cols">
       <div><dt>3BR+ psf now / 5 yrs ago</dt><dd>${p.psfNow?"$"+p.psfNow.toLocaleString():"n/a"} / ${p.psfThen?"$"+p.psfThen.toLocaleString():"n/a"}</dd><dd class="sub">${p.cagr!=null?pct(p.cagr)+" a year":""}</dd></div>
       <div><dt>Typical 3BR price</dt><dd>${p.q3?money(p.q3):"n/a"}</dd><dd class="sub">median, last 12 months</dd></div>
       <div><dt>Median rent, last 12 months</dt><dd>${rents}</dd><dd class="sub">${p.yield!=null?pct(p.yield)+" gross yield on a 3BR":""}</dd></div>
       <div><dt>Next buyer</dt><dd>${p.upRatio!=null?`3BR ${money(p.q3)} = ${p.upRatio}× a nearby 5-room HDB (${money(p.hdb5)})`:"Too few HDB sales within 1.5 km"}</dd></div>
       <div><dt>New launches within 2 km</dt><dd>${p.benchPsf?"$"+p.benchPsf.toLocaleString()+" psf median":"Too few to compare"}</dd><dd class="sub">${sc.disc!=null?(sc.disc>=0?Math.round(sc.disc*100)+"% cheaper than new":Math.round(-sc.disc*100)+"% dearer than new"):""}</dd></div>
       <div><dt>Upcoming supply within 2 km</dt><dd>${p.pipeUnits?p.pipeUnits.toLocaleString()+" units in "+p.pipeN+" project"+(p.pipeN>1?"s":""):"None in URA pipeline"}</dd></div>
-    </dl>
-    ${calcBlock(p)}
-    <div style="display:grid;gap:8px"><h3>Latest transacted price by floor and unit type</h3>
+    </dl>`,
+    px:`${calcBlock(p)}
+    <div class="blk"><h3>Latest transacted price by floor and unit type</h3>
       <div class="meta">Median psf, last 12 months: ${types.map(t=>t+" "+med12(t)).join(" · ")}</div>
-      <div class="tw"><table><tr><th>Floor</th>${types.map(t=>`<th>${t}</th>`).join("")}</tr>${grid}</table></div></div>
-    <div style="display:grid;gap:8px"><h3>3BR+ transactions and sellers' returns</h3>
+      <div class="tw"><table class="fgrid"><tr><th>Floor</th>${types.map(t=>`<th>${t}</th>`).join("")}</tr>${grid}</table></div></div>`,
+    pj:`<div class="two"><div class="blk"><h3>Project</h3><dl class="facts">${projFacts(p,`<div><dt>Completion</dt><dd>${p.top?yr(p)+({verified:" (checked)",lease:" (from lease)",launch:" (from launch)",approx:" (approximate)"}[p.topsrc]||""):"Unknown"}</dd></div>`)}</dl></div>
+      <div class="blk"><h3>Location</h3><dl class="facts">${loc}</dl></div></div>`,
+    tx:`<div class="blk"><h3>3BR+ transactions and sellers' returns</h3>
       <div class="seg" role="group" aria-label="Unit type">${["All",...types].map(t=>`<button data-tf="${t}" data-pid="${p.id}" aria-pressed="${t===tf}">${t}</button>`).join("")}</div>
-      <div class="tw"><table><tr><th>Month</th><th>Type</th><th>Floor</th><th>Size</th><th>Sold</th><th>Psf</th><th>Sale</th><th>Bought (est.)</th><th>Held</th><th>Gross gain</th><th>Costs</th><th>Net profit</th><th>ROI</th><th>ROI/yr</th></tr>
+      <div class="tw"><table class="txn"><tr class="grp"><th colspan="7">This sale</th><th colspan="7">Seller's purchase and return</th></tr><tr><th>Month</th><th>Type</th><th>Floor</th><th>Size</th><th>Sold</th><th>Psf</th><th>Sale</th><th>Bought (est.)</th><th>Held</th><th>Gross gain</th><th>Costs</th><th>Net profit</th><th>ROI</th><th>ROI/yr</th></tr>
       ${list.map(r=>{const t=r.ret;return `<tr><td>${mlabel(now+r.m)}</td><td>${utype(r.sqft)}</td><td>${r.floor}</td><td>${r.sqft.toLocaleString()} sf</td><td>${money(r.price)}</td><td><b>$${r.psf.toLocaleString()}</b></td><td>${SALE[r.sale]}</td>${t?`<td${r.buy.est?' class="estc"':""}>${r.buy.est?"~":""}${money(r.buy.price)} · ${r.buy.est?Math.floor((now+r.buy.m)/12)+" launch (est.)":mlabel(now+r.buy.m)}</td><td>${t.yrs.toFixed(1)} yrs</td><td class="${cls(t.gross)}">${signed(t.gross)}</td><td>${money(t.costs)}</td><td class="${cls(t.net)}"><b>${signed(t.net)}</b></td><td class="${cls(t.roi)}">${pct(t.roi)}</td><td class="${cls(t.ann)}">${pct(t.ann)}</td>`:`<td colspan="7" class="muted">${r.sale===1?"Developer sale":"Bought before "+mlabel(D.histStart)+", price unknown"}</td>`}</tr>`}).join("")}</table></div>
       <div class="meta">Showing ${list.length} of ${all.length}. Sellers' costs: buyer's stamp duty at the rates when they bought (no ABSD), ${(S.rate*100).toFixed(1)}% a year cost of capital, ${dollars(S.legal)} legal fees each side, ${(S.agentB*100).toFixed(1)}% / ${(S.agentS*100).toFixed(1)}% agent fees, and seller's stamp duty where the hold was short. The purchase is the earliest unclaimed sale of the same size and floor band at least 3 years before, from caveats since ${mlabel(D.histStart)}, so it may be a neighbouring unit. Rows marked ~ assume the seller bought at launch, priced from the project's ${Math.floor(D.histStart/12)} prices backdated with URA's price index.</div>
-      ${all.length>n?`<button class="more" data-more="${p.id}">Show 10 more</button>`:""}</div>
-    </details>
-  </div>`;
+      ${all.length>n?`<button class="more" data-more="${p.id}">Show 10 more</button>`:""}</div>`});
 }
 
 /* ---------- events ---------- */
+function showTab(b){
+  const pid=+b.dataset.pid, k=b.dataset.dt; detailTab[pid]=k;
+  const box=b.closest(".detail");
+  box.querySelectorAll("[data-dt]").forEach(x=>{const on=x===b;x.setAttribute("aria-selected",String(on));x.tabIndex=on?0:-1});
+  box.querySelectorAll(".dpanel").forEach(x=>{x.hidden=x.id!=="dp"+k+pid});
+}
+$("list").addEventListener("keydown",e=>{
+  const b=e.target.closest("[data-dt]"); if(!b||!["ArrowLeft","ArrowRight"].includes(e.key))return;
+  const all=[...b.parentElement.children], i=all.indexOf(b), n=all[(i+(e.key==="ArrowRight"?1:all.length-1))%all.length];
+  e.preventDefault(); showTab(n); n.focus();
+});
 $("list").addEventListener("click",e=>{
+  const dt=e.target.closest("[data-dt]");
+  if(dt){showTab(dt);return}
   const tb=e.target.closest("[data-tf]");
   if(tb){typeFilter[tb.dataset.pid]=tb.dataset.tf;listN[tb.dataset.pid]=10;renderList();return}
   const mb=e.target.closest("[data-more]");
@@ -997,8 +1154,8 @@ function detailUC(p){
   const subs=tx.filter(r=>r.sale===2).length, matched=tx.filter(r=>r.ret), wins=matched.filter(r=>r.ret.net>0).length;
   const anns=matched.map(r=>r.ret.ann).sort((a,b)=>a-b), medAnn=anns.length?anns[Math.floor(anns.length/2)]:null;
   const loc=locFacts(p,w);
-  return `<div class="detail">
-    <div class="pillars">
+  return sheet(p,{
+    ov:`<div class="pillars">
       ${bar("Profit","pro",sc.proWhy)}
       ${bar("Liquidity","liq",p.soldPct!=null?pct(p.soldPct,0)+" sold":p.sales12+" sold in 12 mths")}
       ${bar("Near MRT","mrt",w+" m walk")}
@@ -1006,36 +1163,32 @@ function detailUC(p){
       ${bar("Primary schools","sch",p.hotSchools?"popular school ≤1 km":p.nSchools?"school ≤1 km":"none ≤1 km")}
     </div>
     <div class="flags">${sc.flags.map(([t,r])=>`<span class="flag ${r?"red":""}">${esc(t)}</span>`).join("")}</div>
-    <details class="part" open><summary>Project information</summary>
-      <dl class="facts">${projFacts(p,`<div><dt>Launched / ${p.top<=Math.floor(now/12)?"TOP":"expected TOP"}</dt><dd>${mlabel(now+p.launch)} / ~${p.top}${p.topsrc==="ura"?" (URA)":""}</dd>${p.top<=Math.floor(now/12)?`<dd class="sub">Completed; sales still count as sub-sales until its CSC is issued</dd>`:""}</div>`)}</dl>
-      <h4 class="sub-h">Location</h4><dl class="facts">${loc}</dl>
-    </details>
-    <details class="part" open><summary>Financial information</summary>
     <div class="keys">
       <div><span>Units sold</span><b>${p.soldPct!=null?pct(p.soldPct,0):p.sold}</b><small>${p.units?p.sold.toLocaleString()+" of "+p.units.toLocaleString():"caveats lodged"} · ${p.sales12} in last 12 months</small></div>
       <div><span>Vs nearby resale</span><b>${p.premium!=null?spct(p.premium):"n/a"}</b><small>${p.nearResalePsf?"$"+p.nearResalePsf.toLocaleString()+" psf nearby":""}</small></div>
       <div><span>Sub-sale sellers in profit</span><b class="${matched.length?(wins/matched.length>=0.8?"pos":wins/matched.length<0.5?"neg":""):""}">${matched.length?wins+" of "+matched.length:"n/a"}</b><small>${medAnn!=null?"median "+pct(medAnn)+" a year":subs?subs+" sub-sales":"none yet"}</small></div>
       <div><span>Est. rental yield</span><b>${p.yield!=null?pct(p.yield):"n/a"}</b><small>${p.rent["3"]?"3BR "+dollars(p.rent["3"][0])+"/mo nearby":""}</small></div>
     </div>
-    <dl class="facts">
+    <h3>Prices and market</h3>
+    <dl class="facts cols">
       <div><dt>3BR+ psf now / at launch</dt><dd>${p.psfNow?"$"+p.psfNow.toLocaleString():"n/a"} / ${p.launchPsf?"$"+p.launchPsf.toLocaleString():"n/a"}</dd></div>
       <div><dt>Typical 3BR price</dt><dd>${p.q3?money(p.q3):"n/a"}</dd><dd class="sub">median developer price</dd></div>
       <div><dt>Nearby completed resale</dt><dd>${p.nearResalePsf?"$"+p.nearResalePsf.toLocaleString()+" psf (3BR+, 1.5 km)":"Too few to compare"}</dd><dd class="sub">${p.premium!=null?"This launch is "+pct(Math.abs(p.premium),0)+(p.premium>=0?" higher":" lower"):""}</dd></div>
       <div><dt>Other new launches within 2 km</dt><dd>${p.benchPsf?"$"+p.benchPsf.toLocaleString()+" psf median":"Too few to compare"}</dd></div>
       <div><dt>Next buyer</dt><dd>${p.upRatio!=null?`3BR ${money(p.q3)} = ${p.upRatio}× a nearby 5-room HDB (${money(p.hdb5)})`:"Too few HDB sales within 1.5 km"}</dd></div>
       <div><dt>Other new supply within 2 km</dt><dd>${p.pipeUnits?p.pipeUnits.toLocaleString()+" units in "+p.pipeN+" project"+(p.pipeN>1?"s":""):"None"}</dd></div>
-    </dl>
-    ${calcBlock(p)}
-    <div style="display:grid;gap:8px"><h3>Latest developer price by floor and unit type</h3>
-      <div class="tw"><table><tr><th>Floor</th>${types.map(t=>`<th>${t}</th>`).join("")}</tr>${grid}</table></div></div>
-    <div style="display:grid;gap:8px"><h3>3BR+ transactions and sub-sale returns</h3>
+    </dl>`,
+    px:`${calcBlock(p)}
+    <div class="blk"><h3>Latest developer price by floor and unit type</h3>
+      <div class="tw"><table class="fgrid"><tr><th>Floor</th>${types.map(t=>`<th>${t}</th>`).join("")}</tr>${grid}</table></div></div>`,
+    pj:`<div class="two"><div class="blk"><h3>Project</h3><dl class="facts">${projFacts(p,`<div><dt>Launched / ${p.top<=Math.floor(now/12)?"TOP":"expected TOP"}</dt><dd>${mlabel(now+p.launch)} / ~${p.top}${p.topsrc==="ura"?" (URA)":""}</dd>${p.top<=Math.floor(now/12)?`<dd class="sub">Completed; sales still count as sub-sales until its CSC is issued</dd>`:""}</div>`)}</dl></div>
+      <div class="blk"><h3>Location</h3><dl class="facts">${loc}</dl></div></div>`,
+    tx:`<div class="blk"><h3>3BR+ transactions and sub-sale returns</h3>
       <div class="seg" role="group" aria-label="Unit type">${["All",...types,...(subs?["Sub-sales"]:[])].map(t=>`<button data-tf="${t}" data-pid="${p.id}" aria-pressed="${t===tf}">${t}</button>`).join("")}</div>
-      <div class="tw"><table><tr><th>Month</th><th>Type</th><th>Floor</th><th>Size</th><th>Price</th><th>Psf</th><th>Sale</th><th>Bought (est.)</th><th>Held</th><th>Gross gain</th><th>Costs</th><th>Net profit</th><th>ROI</th><th>ROI/yr</th></tr>
+      <div class="tw"><table class="txn"><tr class="grp"><th colspan="7">This sale</th><th colspan="7">Seller's purchase and return</th></tr><tr><th>Month</th><th>Type</th><th>Floor</th><th>Size</th><th>Price</th><th>Psf</th><th>Sale</th><th>Bought (est.)</th><th>Held</th><th>Gross gain</th><th>Costs</th><th>Net profit</th><th>ROI</th><th>ROI/yr</th></tr>
       ${list.map(r=>{const t=r.ret;return `<tr><td>${mlabel(now+r.m)}</td><td>${utype(r.sqft)}</td><td>${r.floor}</td><td>${r.sqft.toLocaleString()} sf</td><td>${money(r.price)}</td><td><b>$${r.psf.toLocaleString()}</b></td><td>${SALE[r.sale]}</td>${t?`<td${r.buy.est?' class="estc"':""}>${r.buy.est?"~":""}${money(r.buy.price)} · ${r.buy.est?Math.floor((now+r.buy.m)/12)+" launch (est.)":mlabel(now+r.buy.m)}</td><td>${t.yrs.toFixed(1)} yrs</td><td class="${cls(t.gross)}">${signed(t.gross)}</td><td>${money(t.costs)}</td><td class="${cls(t.net)}"><b>${signed(t.net)}</b></td><td class="${cls(t.roi)}">${pct(t.roi)}</td><td class="${cls(t.ann)}">${pct(t.ann)}</td>`:`<td colspan="7" class="muted">${r.sale===1?"Developer sale":"Original purchase not found"}</td>`}</tr>`}).join("")}</table></div>
       <div class="meta">Showing ${list.length} of ${all.length}. A sub-sale is matched to the earliest unclaimed developer sale of the same size and floor band at least 6 months earlier, so it may be a neighbouring unit. Sellers' costs: buyer's stamp duty at the rates when they bought (no ABSD), cost of capital, legal and agent fees, and seller's stamp duty for the holding period.</div>
-      ${all.length>n?`<button class="more" data-more="${p.id}">Show 10 more</button>`:""}</div>
-    </details>
-  </div>`;
+      ${all.length>n?`<button class="more" data-more="${p.id}">Show 10 more</button>`:""}</div>`});
 }
 
 Object.assign(ZH_EXACT,{"Completed":"已竣工","Under construction":"建设中","New launches":"新盘","All":"全部","★ Shortlist":"★ 收藏","Winning only":"只看优选","≤ 5 min to MRT":"步行5分钟内到地铁","Popular school":"热门小学","Freehold":"永久地契","Under $2,000 psf":"每平方尺低于$2,000","More filters":"更多筛选","Ranked results":"排名结果","Your shortlist":"我的收藏","Compare your shortlist":"比较收藏项目","Clear shortlist":"清空收藏","Score":"评分","Stage":"阶段","Region":"区域","Tenure":"地契","Units":"单位数","3BR+ psf":"三房以上每平方尺价格","Price growth a year":"年均涨幅","Liquidity":"流动性","Rental yield":"租金回报率","Walk to MRT":"步行到地铁","Primary schools within 1 km":"1公里内小学","Nearest mall":"最近商场","3BR vs 5-room HDB":"三房对比五房组屋"});
