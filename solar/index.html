@@ -1,5 +1,13 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
+<!--site-guard--><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://www.googletagmanager.com https://www.googleadservices.com https://www.google.com 'unsafe-hashes' 'sha256-wy1ju0clrJL2P5/hXAvERA8Xsiq7NTY+zb0tka050I8=' 'sha256-mMwsRLPJsxWGgVu4bD6UsQMWRtHymrjhs1aIszZUWQM=' 'sha256-UMP6lWWVS6AcVtlv7VSjyPMR8V6kL6GT2QrPx5UYUMk=' 'sha256-tpRHWnv3CF/BsVOeYcdkXQ/4XQPnay1hMp2KBiqcr6s=' 'sha256-YszW8HdX9zce6Y5N1/cm4WbIDiYknH8aZcZepogk3vc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://www.googletagmanager.com https://www.googleadservices.com https://www.google.com https://www.google.com.sg https://*.google-analytics.com https://*.analytics.google.com https://*.g.doubleclick.net https://ad.doubleclick.net https://pagead2.googlesyndication.com; frame-src https://www.googletagmanager.com; manifest-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="strict-origin-when-cross-origin"><script>(function(){var h=location.hostname,f=false;try{f=window.top!==window.self}catch(e){f=true}
+var ok=!h||/^(www\.)?xyzack\.co$|^localhost$|^127\.0\.0\.1$|^fl4m3r9\.github\.io$|\.translate\.goog$|^web\.archive\.org$/.test(h);
+if(ok&&!f)return;
+document.addEventListener('DOMContentLoaded',function(){var b=document.createElement('div'),a=document.createElement('a');
+b.setAttribute('role','alert');b.style.cssText='position:fixed;top:0;left:0;right:0;z-index:2147483647;padding:14px 18px;background:#8a1c1c;color:#fff;font:600 17px/1.4 sans-serif;text-align:center';
+b.appendChild(document.createTextNode('This page is being shown from another site. The real one never asks for a login, payment or wallet. '));
+a.href='https://xyzack.co/';a.target='_top';a.rel='noopener';a.textContent='Go to xyzack.co';a.style.cssText='color:#fff;text-decoration:underline';
+b.appendChild(a);document.body.appendChild(b)})})();</script><!--/site-guard-->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Home Solar Tracker · xyzack fun space</title>
 <meta name="description" content="Real output, earnings and payback of a 20 kWp home solar system in Singapore, updated from its own inverter.">
@@ -151,14 +159,14 @@ body{margin:0;background:light-dark(#fff,#13202e)}
 </div>
 <section class="chart"><h2>Solar generated</h2><p class="sub" id="genSub"></p><div class="plot" id="gen"></div></section>
 <section class="chart"><h2>Amount earned</h2><p class="sub" id="earnSub"></p>
-  <div class="legend"><span><i style="background:var(--saved)"></i>Saved on the bill</span><span><i style="background:var(--credit)"></i>Export credit</span></div><div class="plot" id="earn"></div></section>
+  <div class="legend" id="legend"><span><i style="background:var(--saved)"></i>Saved on the bill</span><span><i style="background:var(--credit)"></i>Export credit</span></div><div class="plot" id="earn"></div></section>
 <section><h2>Efficiency and what to improve</h2>
   <div class="tiles" id="perf"></div><ul id="findings"></ul></section>
 <div class="more"><details><summary>All figures in a table</summary><div class="scroll"><table id="table"></table></div></details></div>
 <section id="prices"><h2>What each kWh earns</h2>
   <p id="average"></p><p class="sub" id="mix"></p>
   <div id="working"><div class="scroll"><table id="quarters"></table></div>
-  <dl><dt>Used at home</dt><dd id="homeSum"></dd><dt>Exported</dt><dd id="exportSum"></dd></dl></div>
+  <dl><dt id="homeRow">Used at home</dt><dd id="homeSum"></dd><dt>Exported</dt><dd id="exportSum"></dd></dl></div>
 </section>
 <p class="foot">Generation is read from the inverter. Forecasts assume recent tariffs and leave out repairs, cleaning and a new inverter. Not financial advice.</p>
 </div>
@@ -226,30 +234,30 @@ function render(){
   tiles($('roitiles'),[['Forecast payback',r.payback_date?dt(r.payback_date,{month:'short',year:'numeric'}):'-',r.payback_years?num(r.payback_years,1)+' years from the start':wait],
     ['Forecast per year',r.yearly!=null?money(r.yearly):'-',r.yearly!=null?(r.basis_days<365?`From only ${r.basis_days} days so far`:'From the last 365 days'):wait],
     ['Profit after 25 years',r.net_25y!=null?money(r.net_25y):'-',r.net_25y!=null?`${num(r.roi_25y_pct)}% return at recent rates`:wait]]);
-  $('assume').textContent=p.self_use_pct!=null?'':`Estimated from real output, assuming ${num(D.assumed_self_use_pct)}% of it is used at home and the rest is exported.`;const M=find(D.monthly,D.today.slice(0,7)),Y=find(D.yearly,D.today.slice(0,4)),k=v=>v?num(v.generated,1)+' kWh':'No readings yet';
+  $('assume').textContent=p.sold_all?'All of the solar is sold to SP and earns its export credit.':p.self_use_pct!=null?'':`Estimated from real output, assuming ${num(D.assumed_self_use_pct)}% of it is used at home and the rest is exported.`;const M=find(D.monthly,D.today.slice(0,7)),Y=find(D.yearly,D.today.slice(0,4)),k=v=>v?num(v.generated,1)+' kWh':'No readings yet';
   tiles($('periods'),[[last?(last.period==D.today?dt(last.period)+' so far':dt(last.period)):'Latest day',last?money(last.earned,2):'-',k(last)],[dt(D.today,{month:'long',year:'numeric'}),M?money(M.earned,2):'-',k(M)],[D.today.slice(0,4)+' so far',Y?money(Y.earned,2):'-',k(Y)],['Since the start',money(r.earned,2),num(D.daily.reduce((a,x)=>a+x.generated,0))+' kWh']]);
   const pc=v=>v!=null?num(v*100)+'%':'-';
   tiles($('perf'),[['Efficiency, last 14 days',pc(p.pr_recent),p.pr_baseline?`Usual level ${pc(p.pr_baseline)}`:'Share of possible output, allowing for weather'],
     ['Yearly output per kWp',p.specific_yield!=null?num(p.specific_yield)+' kWh':'-',`Singapore homes: ${num(p.typical_yield[0])} to ${num(p.typical_yield[1])}`],
-    ['Solar used at home',num(p.self_use_pct??D.assumed_self_use_pct)+'%',p.self_use_pct!=null?'Last 90 days':'Assumed, not measured yet']]);
+    p.sold_all?['Solar sold to SP','100%','At its export rate']:['Solar used at home',num(p.self_use_pct??D.assumed_self_use_pct)+'%',p.self_use_pct!=null?'Last 90 days':'Assumed, not measured yet']]);
   const names={serious:'Check now',warning:'Attention',info:'Tip'};
   $('findings').replaceChildren(...(p.findings.length?p.findings.map(f=>{const li=el('li'),t=el('span',names[f.level],'tag '+f.level);li.append(t,el('b',f.title),el('p',f.detail,'sub'));return li}):[el('li','Nothing needs attention.')]));
   // What each kWh earns: worked out from tariffs.csv and the home-use share, never typed in here.
-  const ct=v=>num(v,2)+'\u00a2',R=D.rates,known=p.self_use_pct!=null,home=known?p.self_use_pct:D.assumed_self_use_pct,hp=num(home),xp=num(100-Math.round(home));
-  $('average').textContent=`About ${ct(home*R.home+(100-home)*R.export)} per kWh on average now`;
-  $('mix').textContent=`${hp}% used at home at ${ct(R.home*100)}, plus ${xp}% exported at ${ct(R.export*100)}. `+(known?'The split comes from export readings over the last 90 days.':`The ${hp}% is assumed, because there are no export readings.`);
+  const ct=v=>num(v,2)+'\u00a2',R=D.rates,known=p.self_use_pct!=null,home=p.sold_all?0:known?p.self_use_pct:D.assumed_self_use_pct,hp=num(home),xp=num(100-Math.round(home));
+  $('average').textContent=`${p.sold_all?'':'About '}${ct(home*R.home+(100-home)*R.export)} per kWh on average now`;
+  $('mix').textContent=p.sold_all?`All of it is sold to SP at ${ct(R.export*100)}.`:`${hp}% used at home at ${ct(R.home*100)}, plus ${xp}% exported at ${ct(R.export*100)}. `+(known?'The split comes from export readings over the last 90 days.':`The ${hp}% is assumed, because there are no export readings.`);
   const Q=D.tariffs,cur=Q&&Q.find(q=>q.since==R.since);$('working').hidden=!cur;
-  if(cur){const top=el('tr');for(const h of ['Prices from','Used at home','Exported'])top.append(el('th',h));
-    $('quarters').replaceChildren(top,...Q.map(q=>{const tr=el('tr',null,q==cur?'now':'');tr.append(el('td',dt(q.since)+(q==cur?' (now)':'')),el('td',ct(q.home*100)),el('td',ct(q.export*100)));return tr}));
+  if(cur){const top=el('tr');for(const h of p.sold_all?['Prices from','Exported']:['Prices from','Used at home','Exported'])top.append(el('th',h));
+    $('quarters').replaceChildren(top,...Q.map(q=>{const tr=el('tr',null,q==cur?'now':'');tr.append(el('td',dt(q.since)+(q==cur?' (now)':'')),...(p.sold_all?[]:[el('td',ct(q.home*100))]),el('td',ct(q.export*100)));return tr}));
     $('homeSum').textContent=`SP tariff ${ct(cur.tariff)} + ${num(cur.gst)}% GST = ${ct(cur.home*100)}. This power no longer has to be bought, so it saves the full price.`;
     $('exportSum').textContent=`SP tariff ${ct(cur.tariff)} before GST \u2212 ${ct(cur.grid)} grid charge = ${ct(cur.export*100)}. SP credits this to the bill.`}
-  draw()}
+  $('homeRow').hidden=$('homeSum').hidden=$('legend').hidden=!!p.sold_all;draw()}
 $('views').onclick=e=>{if(e.target.dataset.v){view=e.target.dataset.v;draw()}};
 let t;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>D&&draw(),150)});
 const off=text=>{$('asof').textContent='';$('gone').textContent=text;$('gone').hidden=false};
 fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
   if(d.private)return off('This page is switched off for now.');
-  D=d;$('top').hidden=$('body').hidden=false;render();document.fonts.ready.then(draw)}).catch(()=>{if(!D)off('The figures could not be loaded. Please try again later.')});
+  D=d;$('top').hidden=$('body').hidden=false;render();document.fonts.ready.then(draw)}).catch(e=>{console.error(e);if(!D)off('The figures could not be loaded. Please try again later.')});
 })();</script>
 
 </body></html>
