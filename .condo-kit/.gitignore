@@ -3,3 +3,15 @@ tx*.json
 rent_*.json
 hdb.json
 pipe.json
+out.html
+condo-screener.html
+data.json
+data2.json
+backtest.json
+devsales.json
+supply.json
+uc_walk_todo.json
+refresh.log
+kit.tgz
+refresh-kit.txt
+__pycache__/

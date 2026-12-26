@@ -40,3 +40,6 @@ walk_incr.py
 walk_uc.py
 nav.js
 nav.css
+page_template.html
+assemble_legacy.py
+site_wrap.py

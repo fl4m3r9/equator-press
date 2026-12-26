@@ -9,6 +9,10 @@ if not os.path.exists(out):
     print('no screener build yet; keeping the link page'); sys.exit(0)
 shell = json.load(open(os.path.join(kit, 'shell.json'), encoding='utf-8'))
 body = open(out, encoding='utf-8').read()
+# assemble.py now writes the full page (page_template.html); keep only what sits inside <body>
+if body.lstrip().lower().startswith('<!doctype'):
+    i = body.index('<body>') + len('<body>'); j = body.rindex('</body>')
+    body = body[i:j].strip('\n')
 html = ('<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
         + shell['head'] + '</head><body>\n' + shell['sidebar'] + '\n' + body + '\n</body></html>\n')
 os.makedirs(os.path.join(root, 'condo-screener'), exist_ok=True)

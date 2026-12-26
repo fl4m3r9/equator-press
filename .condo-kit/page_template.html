@@ -1,0 +1,1467 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Winning Condo Screener</title>
+<meta name="claude:search" content="A screener that ranks Singapore 3-bedroom-and-up condominiums by past owners' profits, resale liquidity, walking distance to MRT, nearby shopping and primary schools, from URA transaction data. Tap a project for its verdict, price grid and every seller's return, or switch to Visuals for charts of price history, seller outcomes, walking distances and value checks. Clean teal-and-white property dashboard, with a Chinese toggle.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: filter strip, then ranked project rows; tapping a row opens its fact sheet + price grid (unit type × floor band) */
+:root{
+  --bg:#f3f6f5; --surface:#ffffff; --ink:#14231f; --muted:#5b6e68; --line:#d6e0dc;
+  --accent:#0f6b5a; --accent-soft:#dcefe9; --gold:#b7791f;
+  --good:#1f8a4c; --warn:#b7791f; --bad:#c0392b;
+  --k1:#0f6b5a; --k2:#3f78c0; --k3:#8a6cc0; --k4:#c9973a; --k5:#c2668a;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Figtree","PingFang SC","Noto Sans SC","Microsoft YaHei",ui-sans-serif,system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1614; --surface:#16211e; --ink:#e6efec; --muted:#93a8a1; --line:#2a3833;
+  --accent:#4fc3a5; --accent-soft:#1c3a32; --gold:#e0a849; --good:#4cc47e; --warn:#e0a849; --bad:#ef6f61; --k1:#4fc3a5; --k2:#6fa3e6; --k3:#a991e0; --k4:#e0b155; --k5:#e08aab; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1614; --surface:#16211e; --ink:#e6efec; --muted:#93a8a1; --line:#2a3833;
+  --accent:#4fc3a5; --accent-soft:#1c3a32; --gold:#e0a849; --good:#4cc47e; --warn:#e0a849; --bad:#ef6f61; --k1:#4fc3a5; --k2:#6fa3e6; --k3:#a991e0; --k4:#e0b155; --k5:#e08aab; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5}
+.wrap{max-width:1040px;margin:0 auto;padding-block:28px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:20px}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(28px,6vw,42px);line-height:1.05;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h2{font-family:var(--display);font-weight:600;font-size:19px;margin:0}
+h3{font-family:var(--display);font-weight:600;font-size:16px;margin:0}
+.lede{color:var(--muted);max-width:64ch;margin:6px 0 0}
+.note{font-size:13px;color:var(--muted);border-left:3px solid var(--gold);padding:8px 12px;background:var(--surface);border-radius:4px;margin:0}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.filters{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.f label{display:block;font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.03em;text-transform:uppercase;margin-bottom:4px}
+.f output{font-family:var(--mono);font-size:13px;color:var(--ink);float:right;text-transform:none}
+input[type=range]{width:100%;accent-color:var(--accent)}
+select,input[type=search]{width:100%;box-sizing:border-box;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.toggles{display:grid;gap:6px;align-content:start}
+.chk{display:flex;gap:6px;align-items:center;font-size:14px}
+.summary{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;justify-content:space-between}
+.counts{font-family:var(--mono);font-size:13px;color:var(--muted)}
+.list{display:grid;gap:10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.row{display:grid;grid-template-columns:1fr auto;gap:10px;padding:14px 16px;cursor:pointer;width:100%;background:none;border:0;text-align:left;font:inherit;color:inherit}
+.row:hover{background:var(--accent-soft)}
+.row:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+.name{font-family:var(--display);font-weight:600;font-size:18px;line-height:1.2}
+.meta{font-size:13px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font-family:var(--mono);font-size:12px;padding:2px 7px;border-radius:4px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+.score{display:grid;justify-items:end;gap:4px;align-content:start}
+.num{font-family:var(--display);font-weight:800;font-size:30px;line-height:1;font-variant-numeric:tabular-nums}
+.pill{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.win{color:var(--good)} .watch{color:var(--warn)} .avoid{color:var(--bad)}
+.detail{border-top:1px solid var(--line);padding:16px;display:grid;gap:18px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 18px;margin:0}
+.facts div{min-width:0} .facts dt{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)} .facts dd{margin:0;font-weight:500}
+.pillars{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.p{display:grid;gap:4px}
+.p .lab{font-size:12px;color:var(--muted);display:flex;justify-content:space-between}
+.p .lab b{font-family:var(--mono);font-weight:500;color:var(--ink)}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+.p .why{font-size:12px;color:var(--muted);font-family:var(--mono)}
+.flags{display:flex;flex-wrap:wrap;gap:6px}
+.flag{font-size:12px;padding:3px 8px;border-radius:4px;background:var(--accent-soft)}
+.flag.red{background:transparent;border:1px solid var(--bad);color:var(--bad)}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:top}
+th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--bg);position:sticky;top:0}
+td.c b{font-family:var(--mono);font-weight:500;font-size:14px} td.c span{display:block;font-size:11px;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button,.more{font:inherit;font-size:13px;font-weight:600;padding:6px 12px;border-radius:6px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--surface)}
+.more{justify-self:center}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+details.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+details.panel summary{cursor:pointer;font-family:var(--display);font-weight:600;font-size:17px}
+.method-body{display:grid;gap:10px;font-size:14px;margin-top:10px}
+.method-body table td{white-space:normal}
+.loading{color:var(--muted);padding:20px 0}
+.pos{color:var(--good)} .neg{color:var(--bad)} td.muted{color:var(--muted);white-space:normal}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-top:12px}
+input[type=number]{width:100%;box-sizing:border-box;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.facts dd.sub,.sub{display:block;font-size:12px;color:var(--muted);font-weight:400}
+.tag{font-family:var(--mono);font-size:10px;letter-spacing:.04em;text-transform:uppercase;padding:1px 6px;border-radius:4px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.calc{display:grid;gap:10px;padding:14px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.calc-in{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.calc-out{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.calc-out .lab{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.calc-out b{font-family:var(--display);font-size:22px}
+.estc{color:var(--muted);font-style:italic}
+.facts.small{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.lang{font:inherit;font-size:13px;font-weight:600;padding:5px 12px;border-radius:999px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer}
+.lang:hover{background:var(--accent-soft)}
+.lang{white-space:nowrap;flex-shrink:0}
+.about{font-size:13px;color:var(--muted)}
+.about summary{cursor:pointer;font-weight:600;color:var(--ink);font-size:14px}
+.about p{margin:8px 0 0;max-width:80ch}
+.searchbar{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.searchbar .grow{flex:1 1 320px;min-width:0}
+.searchbar .f:not(.grow){flex:0 1 240px}
+.qhint{font-size:13px;color:var(--accent);margin-top:6px;min-height:0}
+.qhint:empty{display:none}
+.ftoggle{display:none;align-self:flex-end;font:inherit;font-size:14px;font-weight:600;padding:8px 14px;border-radius:6px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer}
+.ftoggle[aria-expanded=true]{background:var(--accent-soft)}
+@media (max-width:720px){
+  .ftoggle{display:block}
+  .filters.collapsed{display:none}
+  .searchbar .f:not(.grow){flex:1 1 140px}
+  .lede{font-size:14px}
+}
+.chip.hl{background:var(--accent-soft);border-color:var(--accent);color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin-top:-12px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.k1,.b1,.bar i.b1{background:var(--k1)} .k2,.b2,.bar i.b2{background:var(--k2)} .k3,.b3,.bar i.b3{background:var(--k3)} .k4,.b4,.bar i.b4{background:var(--k4)} .k5,.b5,.bar i.b5{background:var(--k5)}
+.row{grid-template-columns:1fr auto;row-gap:8px}
+.mini{grid-column:1/-1;display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--line)}
+.mini i{display:block;height:100%}
+.bar i.b1,.bar i.b2,.bar i.b3,.bar i.b4,.bar i.b5{display:block;height:100%}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.keys>div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:grid;gap:2px;min-width:0}
+.keys span{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.keys b{font-family:var(--display);font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.keys small{font-size:12px;color:var(--muted)}
+details.sec{border-top:1px solid var(--line);padding-top:10px}
+details.sec>summary{cursor:pointer;font-family:var(--display);font-weight:600;font-size:16px;margin-bottom:10px}
+.fbtns{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.fbtn{font:inherit;font-size:13px;font-weight:600;padding:8px 12px;border-radius:6px;border:1px solid var(--accent);background:var(--accent);color:var(--surface);cursor:pointer}
+.fbtn.ghost{background:transparent;color:var(--accent)}
+details.part{border-top:2px solid var(--ink);padding-top:12px;display:grid;gap:14px}
+details.part>summary{cursor:pointer;font-family:var(--display);font-weight:800;font-size:19px;list-style-position:inside}
+details.part[open]>summary{margin-bottom:6px}
+.sub-h{margin:6px 0 0;font-family:var(--display);font-weight:600;font-size:15px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.facts dd.pos{color:var(--good)} .facts dd.neg{color:var(--bad)}
+.hb{display:inline-block;vertical-align:middle;width:60px;height:6px;background:var(--line);border-radius:3px;margin-right:8px;overflow:hidden}
+.hb i{display:block;height:100%;background:var(--accent)}
+
+.brand-short,.tabs .sm{display:none}
+
+/* ---------- navigation layer ---------- */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.topbar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.tb-in{max-width:1040px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
+.brand{font-family:var(--display);font-weight:800;font-size:17px;color:var(--ink);text-decoration:none;white-space:nowrap;letter-spacing:-.01em}
+.tb-search{flex:1 1 auto;min-width:0}
+.tb-search input{padding:8px 12px;border-radius:999px}
+.tb-btn{font:inherit;font-size:13px;font-weight:600;padding:7px 12px;border-radius:999px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer;white-space:nowrap;flex-shrink:0}
+.tb-btn:hover{background:var(--accent-soft)}
+#slBtn{color:var(--gold);border-color:var(--gold)}
+.wrap{padding-top:20px}
+header{display:grid;gap:4px}
+.nav-block{display:grid;gap:12px;position:relative}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{font:inherit;font-weight:600;font-size:15px;padding:10px 14px;border:0;border-bottom:3px solid transparent;background:none;color:var(--muted);cursor:pointer;white-space:nowrap;margin-bottom:-1px}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
+.tabs button:hover{color:var(--ink)}
+.tabs [data-stage=sl]{margin-left:auto;color:var(--gold)}
+.quick{display:flex;flex-wrap:wrap;gap:8px}
+.qf{font:inherit;font-size:13px;font-weight:500;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.qf[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.qf:disabled{opacity:.45;cursor:default}
+.qf.more-f{border-color:var(--accent);color:var(--accent);font-weight:600}
+.qf.more-f[aria-expanded=true]{background:var(--accent-soft)}
+.ftoggle{display:none!important}
+.filters.collapsed{display:none}
+.card{position:relative}
+.card>.row{padding-left:48px}
+.star{position:absolute;left:8px;top:12px;z-index:1;width:34px;height:34px;border-radius:50%;border:0;background:transparent;color:var(--muted);font-size:20px;line-height:1;cursor:pointer}
+.star:hover{background:var(--accent-soft)}
+.star[aria-pressed=true]{color:var(--gold)}
+.compare{display:grid;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.cmp-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+table.cmp td,table.cmp th{white-space:normal;min-width:120px}
+table.cmp th{position:static}
+.cmp-l{color:var(--muted);font-size:12px;min-width:110px!important}
+.cmp-name{font:inherit;font-family:var(--display);font-weight:600;font-size:14px;color:var(--accent);background:none;border:0;padding:0;cursor:pointer;text-align:left;text-transform:none;letter-spacing:0}
+.totop{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:20;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:18px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.card{scroll-margin-top:72px}
+.nav-block{scroll-margin-top:64px}
+@media (max-width:560px){
+  .brand-full{display:none}
+  .brand-short{display:inline-block;background:var(--accent);color:var(--surface);border-radius:6px;padding:4px 7px;font-size:14px}
+  .tabs [data-stage=sl]{margin-left:0}
+  .tabs .lg{display:none} .tabs .sm{display:inline}
+  .tb-in{gap:8px}
+  .tb-btn{padding:7px 10px}
+  .tabs button{padding:10px 10px;font-size:14px}
+}
+.compare[hidden],.totop[hidden]{display:none}
+
+table.cmp td:first-child,table.cmp th:first-child{position:sticky;left:0;background:var(--surface);z-index:1}
+table.cmp th:first-child{background:var(--bg)}
+
+/* ---------- readability layer: one ranked ledger, labelled numbers, tabbed fact sheet ---------- */
+:root{--mono:var(--body);--band:#f6f9f8;--num:#0c1a16}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--band:#1a2723;--num:#f1f7f5}}
+:root[data-theme="dark"]{--band:#1a2723;--num:#f1f7f5}
+body{line-height:1.55;font-variant-numeric:tabular-nums}
+.eyebrow{font-family:var(--body);font-size:13px;letter-spacing:0;text-transform:none;color:var(--muted);font-weight:500}
+.lede{font-size:16px;line-height:1.6}
+.f label{text-transform:none;letter-spacing:0;font-size:13px}
+.f output{font-family:var(--body);font-weight:600}
+.counts{font-family:var(--body);font-size:14px}
+
+/* the list is one surface, rows divided by hairlines */
+.list{gap:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.list.empty{background:none;border:0}
+.list>.loading,.list>.meta{padding:16px 20px;margin:0}
+.card{border:0;border-radius:0;border-bottom:1px solid var(--line);overflow:visible}
+.card:last-child{border-bottom:0}
+.card.open{box-shadow:inset 4px 0 0 var(--accent)}
+.card>.row{padding:16px 20px 16px 52px;display:grid;grid-template-columns:30px minmax(0,1fr) auto 92px;column-gap:16px;row-gap:10px;align-items:center}
+.card.open>.row{background:var(--accent-soft)}
+.star{top:50%;transform:translateY(-50%);left:10px}
+.card.open .star{top:18px;transform:none}
+.rank{font-family:var(--display);font-weight:600;font-size:15px;color:var(--muted);text-align:right;align-self:center}
+.who{min-width:0}
+.name{font-size:18px}
+.meta{font-size:13.5px;line-height:1.45;margin-top:2px}
+.hlm{color:var(--accent);font-weight:600}
+.mets{display:grid;grid-template-columns:repeat(5,82px);column-gap:6px}
+.m{display:grid;gap:1px;align-content:start;min-width:0}
+.ml{font-size:12px;color:var(--muted);line-height:1.3;white-space:nowrap}
+.mv{font-size:15.5px;font-weight:600;color:var(--num);white-space:nowrap}
+.mv.na{color:var(--muted);font-weight:400}
+.mv.neg{color:var(--bad)}
+.score{display:grid;justify-items:end;gap:2px;align-content:center}
+.score .num{font-size:34px;color:inherit}
+.score .vd{font-size:13px;font-weight:600}
+.score .track{width:64px;height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin-top:3px}
+.score .track i{display:block;height:100%;background:currentColor}
+.score.win{color:var(--good)}.score.watch{color:var(--warn)}.score.avoid{color:var(--bad)}
+.pill{font-family:var(--body);font-size:12px;letter-spacing:0;text-transform:none;font-weight:600}
+@media (max-width:980px){
+  .card>.row{grid-template-columns:26px minmax(0,1fr) 80px}
+  .mets{grid-column:2/-1;grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+@media (max-width:560px){
+  .card>.row{padding:14px 14px 14px 46px;column-gap:10px;grid-template-columns:minmax(0,1fr) 64px}
+  .rank{display:none}
+  .mets{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr));row-gap:8px}
+  .score .num{font-size:28px}
+  .star{left:6px}
+}
+
+/* fact sheet */
+.detail{padding:0 20px 24px;gap:20px;border-top:1px solid var(--line);background:var(--surface)}
+.dtabs{display:flex;gap:2px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:0 20px;position:sticky;top:58px;z-index:5;background:var(--surface)}
+.dtabs::-webkit-scrollbar{display:none}
+.dtabs button{font:inherit;font-size:14.5px;font-weight:600;padding:13px 14px 11px;border:0;border-bottom:3px solid transparent;background:none;color:var(--muted);cursor:pointer;white-space:nowrap;margin-bottom:-1px}
+.dtabs button:hover{color:var(--ink)}
+.dtabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
+.dtabs button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+.dpanel{display:grid;gap:22px}
+.dpanel[hidden]{display:none}
+.detail h3{font-size:17px}
+.blk{display:grid;gap:10px;align-content:start}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+@media (max-width:760px){.two{grid-template-columns:1fr;gap:22px}.facts.cols{grid-template-columns:1fr!important}}
+
+.pillars{gap:14px 20px}
+.p .lab{font-size:13.5px;color:var(--ink);font-weight:500}
+.p .lab b{font-family:var(--body);font-weight:700}
+.bar{height:8px;border-radius:4px}
+.p .why{font-family:var(--body);font-size:13px;line-height:1.4}
+.flag{font-size:13px;padding:4px 10px;border-radius:999px}
+
+.keys{gap:12px}
+.keys>div{background:var(--band);border:0;border-radius:10px;padding:14px 16px;gap:4px}
+.keys span{font-size:13px;letter-spacing:0;text-transform:none;font-weight:500}
+.keys b{font-size:24px}
+.keys small{font-size:12.5px;line-height:1.4}
+
+/* facts read as label : value rows */
+.facts{display:grid;grid-template-columns:1fr;gap:0;margin:0}
+.facts.cols{grid-template-columns:1fr 1fr;column-gap:32px}
+.facts>div{display:grid;grid-template-columns:minmax(110px,40%) minmax(0,1fr);column-gap:16px;padding:10px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.facts dt{grid-column:1;grid-row:1/span 4;font-size:13.5px;letter-spacing:0;text-transform:none;color:var(--muted);line-height:1.4}
+.facts dd{grid-column:2;font-weight:500;line-height:1.45}
+.facts dd.sub,.sub{font-size:13px;margin-top:2px}
+.tag{font-family:var(--body);font-size:11.5px;letter-spacing:0;text-transform:none;font-weight:600;padding:1px 7px;border-radius:999px}
+
+/* fair-price check */
+.calc{padding:18px;gap:14px;border:0;background:var(--band);border-radius:12px}
+.calc .f label{font-size:13px}
+.calc-out{padding-bottom:12px;border-bottom:1px solid var(--line)}
+.calc-out .lab{font-size:13px;letter-spacing:0;text-transform:none}
+.calc-out b{font-size:26px;display:block;margin:2px 0}
+.calc .facts.small{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px 20px}
+.calc .facts.small>div{display:block;border:0;padding:0}
+.calc .facts.small dt{font-size:13px}
+.calc .facts.small dd{font-size:16px;font-weight:600}
+.calc .facts.small dd.sub{font-size:12.5px;font-weight:400}
+
+/* tables */
+.tw{border-radius:10px}
+table{font-size:14px}
+th,td{padding:9px 12px}
+th{font-size:12.5px;letter-spacing:0;text-transform:none;font-weight:600;color:var(--muted)}
+td.c b{font-family:var(--body);font-weight:700;font-size:15px}
+td.c span{font-size:12.5px;line-height:1.4}
+table.fgrid td:first-child b{font-weight:600}
+table.txn th{position:static}
+table.txn tr.grp th{font-size:13px;color:var(--ink);background:var(--surface);border-bottom:1px solid var(--line);padding-top:10px}
+table.txn tr.grp th+th,table.txn td:nth-child(8),table.txn tr:not(.grp) th:nth-child(8){border-left:2px solid var(--line)}
+table.txn td:nth-child(n+8){background:var(--band)}
+table.txn td:nth-child(4),table.txn td:nth-child(5),table.txn td:nth-child(6),table.txn td:nth-child(n+9),
+table.txn tr:not(.grp) th:nth-child(4),table.txn tr:not(.grp) th:nth-child(5),table.txn tr:not(.grp) th:nth-child(6),table.txn tr:not(.grp) th:nth-child(n+9){text-align:right}
+table.txn tbody tr:hover td{background:var(--accent-soft)}
+.seg button{border-radius:999px;padding:6px 14px}
+.detail .meta{font-size:13px;line-height:1.55;max-width:90ch}
+.sub-h{text-transform:none;letter-spacing:0}
+details.panel summary{font-size:17px}
+table.cmp td,table.cmp th{white-space:normal}
+.score{grid-row:1;grid-column:4}
+table.txn th,table.txn td{padding:9px 9px}
+@media (max-width:980px){.card>.row .score{grid-column:3}.mets{grid-row:2}}
+@media (max-width:560px){.card>.row .score{grid-column:2}.keys{grid-template-columns:1fr 1fr}.keys b{font-size:20px}.keys>div{padding:12px}.detail{padding:0 14px 20px}.dtabs{margin:0 -14px;padding:0 14px}}
+.list{overflow:clip}
+.ml{white-space:normal}
+.dtabs{top:61px}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+</style>
+<nav class="topbar" aria-label="Main">
+  <div class="tb-in">
+    <a class="brand notr" href="#top" id="brand" aria-label="Winning Condo Screener, back to top"><span class="brand-full">Winning Condo Screener</span><span class="brand-short" aria-hidden="true">WCS</span></a>
+    <div class="tb-search"><label for="q" class="sr">Search</label>
+      <input id="q" type="search" list="qlist" autocomplete="off" placeholder="Project, MRT or D1–D28"><datalist id="qlist"></datalist></div>
+    <button type="button" class="tb-btn" id="slBtn" aria-label="Shortlist">★ <span id="slN">0</span></button>
+    <button id="lang" class="tb-btn notr" type="button" aria-label="Switch language">中文</button>
+  </div>
+</nav>
+<div class="wrap" id="top">
+  <header>
+    <div class="eyebrow" id="asof">Singapore private condos · URA caveats</div>
+    <h1>Winning Condo Screener</h1>
+    <p class="lede">Ranks 3-bedroom-and-up condos on what past owners actually made, how easily units resell, walking distance to MRT, shopping nearby and primary schools. Tap a project for its verdict, prices by floor and every seller's return. Tap ☆ to shortlist and compare.</p>
+  </header>
+
+  <section class="nav-block" aria-label="Browse">
+    <div class="tabs" role="tablist" aria-label="Stage">
+      <button type="button" role="tab" data-stage="done" aria-selected="true">Completed</button>
+      <button type="button" role="tab" data-stage="uc" aria-selected="false"><span class="lg">Under construction</span><span class="sm">New launches</span></button>
+      <button type="button" role="tab" data-stage="all" aria-selected="false">All</button>
+      <button type="button" role="tab" data-stage="sl" aria-selected="false">★ Shortlist</button>
+    </div>
+    <select id="stage" hidden><option value="done">Completed</option><option value="uc">Under construction / just completed</option><option value="all">All</option></select>
+    <div class="quick" role="group" aria-label="Quick filters">
+      <button type="button" class="qf" data-qf="win" aria-pressed="false">Winning only</button>
+      <button type="button" class="qf" data-qf="mrt5" aria-pressed="false">≤ 5 min to MRT</button>
+      <button type="button" class="qf" data-qf="hot" aria-pressed="false">Popular school</button>
+      <button type="button" class="qf" data-qf="fh" aria-pressed="false">Freehold</button>
+      <button type="button" class="qf" data-qf="psf2k" aria-pressed="false">Under $2,000 psf</button>
+      <button type="button" class="qf more-f" id="ftoggle" aria-expanded="false" aria-controls="filters">More filters</button>
+    </div>
+    <div class="qhint" id="qhint" role="status"></div>
+  </section>
+
+  <section class="filters collapsed" id="filters" aria-label="Screening filters">
+    <div class="f"><label for="weights">Score weighting</label><select id="weights"><option value="yours">My priorities</option><option value="tested">Backtested weights</option></select></div>
+    <div class="f"><label for="sort">Sort by</label><select id="sort"><option value="score">Score</option><option value="profit">Sellers' profit</option><option value="resale12">Sales, last 12 months</option><option value="walk">Shortest walk to MRT</option><option value="mall">Closest to a mall</option><option value="cagr">Price growth a year</option><option value="yield">Rental yield</option><option value="up">Easiest for upgraders</option><option value="disc">Discount to new launch</option><option value="psfAsc">Lowest 3BR+ psf</option></select></div>
+    <div class="f"><label for="mrt">Max walk to MRT <output id="mrtO"></output></label><input id="mrt" type="range" min="200" max="2000" step="100" value="900"></div>
+    <div class="f"><label for="minScore">Min score <output id="minO"></output></label><input id="minScore" type="range" min="0" max="90" step="5" value="0"></div>
+    <div class="f"><label for="region">Region</label><select id="region"><option value="">All regions</option><option value="CCR">CCR (core central)</option><option value="RCR">RCR (city fringe)</option><option value="OCR">OCR (suburban)</option></select></div>
+    <div class="f"><label for="tenure">Tenure</label><select id="tenure"><option value="">All tenures</option><option value="fh">Freehold / 999-yr</option><option value="lh">99-yr leasehold</option></select></div>
+    <div class="f toggles">
+      <label class="chk"><input id="big" type="checkbox" checked> At least 200 units</label>
+      <label class="chk"><input id="school" type="checkbox" checked> Primary school within 1 km</label>
+      <label class="chk"><input id="hot" type="checkbox"> Popular school within 1 km</label>
+      <label class="chk"><input id="ec" type="checkbox" checked> Include ECs</label>
+      <label class="chk"><input id="old" type="checkbox"> Include leasehold over 15 years old</label>
+    </div>
+    <div class="f fbtns"><button type="button" class="fbtn" id="showall">Show all 2,000+ projects</button><button type="button" class="fbtn ghost" id="resetf">Back to my criteria</button></div>
+  </section>
+
+
+  <section class="compare" id="compare" hidden aria-label="Compare shortlist"></section>
+  <div class="summary"><h2 id="listTitle">Ranked results</h2><span class="counts" id="counts"></span></div>
+  <div class="list" id="list"><p class="loading">Loading transactions…</p></div>
+  <button class="more" id="more" hidden>Show 30 more</button>
+
+  <details class="panel" id="profile">
+    <summary>Your buying profile</summary>
+    <p class="meta">Used for the fair-price check. Past sellers' returns use first-property costs and the stamp duty rates in force when they bought.</p>
+    <div class="grid">
+      <div class="f"><label for="buyer">Buyer</label><select id="buyer">
+        <option value="sc1">Singapore citizen, 1st property</option><option value="sc2">Singapore citizen, 2nd property</option><option value="sc3">Singapore citizen, 3rd+ property</option>
+        <option value="pr1">PR, 1st property</option><option value="pr2">PR, 2nd property</option><option value="pr3">PR, 3rd+ property</option><option value="fr">Foreigner</option></select></div>
+      <div class="f"><label for="rate">Interest / cost of capital (% a year)</label><input id="rate" type="number" step="0.1" value="2.5"></div>
+      <div class="f"><label for="ltv">Loan-to-value (%)</label><input id="ltv" type="number" step="5" value="75"></div>
+      <div class="f"><label for="tenor">Loan tenure (years)</label><input id="tenor" type="number" value="25"></div>
+      <div class="f"><label for="legal">Legal fees per side ($)</label><input id="legal" type="number" step="500" value="8000"></div>
+      <div class="f"><label for="agentB">Agent fee buying (%)</label><input id="agentB" type="number" step="0.5" value="1"></div>
+      <div class="f"><label for="agentS">Agent fee selling (%)</label><input id="agentS" type="number" step="0.5" value="1"></div>
+      <div class="f toggles"><label class="chk"><input id="duty" type="checkbox" checked> Include stamp duties (BSD, ABSD, SSD)</label></div>
+    </div>
+  </details>
+
+  <details class="panel" id="btpanel">
+    <summary>Does the score work? 2021–2026 backtest</summary>
+    <div class="method-body" id="bt"></div>
+  </details>
+
+  <details class="panel">
+    <summary>How the score works</summary>
+    <div class="method-body">
+      <p>Every private condo and EC with 3-bedroom-and-up units is scored. By default the list hides leasehold projects completed before 2012 (over 15 years old); freehold and 999-year projects have no age limit. All need units of 861 sq ft or more. By default projects need at least 200 units; where the unit count has not been checked, at least 25 resales in 5 years stands in for that.</p>
+      <div class="tw"><table id="wtable">
+        <tr><th>Pillar</th><th>Mine</th><th>Backtested</th><th>Completed projects</th><th>Under construction</th></tr>
+        <tr><td>Profit</td><td>30</td><td>25</td><td>Sellers' median net profit as a % of their purchase price (2/3 of the pillar, full at 30%) and share of sellers in profit (1/3). Purchases come from caveats since mid-2017; with fewer than 5 found, launch-price estimates are added at half weight. With under 3 in total, estimated from the project's past growth rate.</td><td>Same, from matched sub-sales. With fewer than 3, estimated from the launch premium over nearby resale (at most 24 of 30, as it is only an estimate).</td></tr>
+        <tr><td>Liquidity</td><td>25</td><td>30</td><td>Resales in the last 12 months: half on the count (full at 40), half on the share of units (full at 5% a year)</td><td>Share of units sold and recent sales (full once 90% is sold), scaled down for projects under 300 units</td></tr>
+        <tr><td>Near MRT</td><td>20</td><td>10</td><td colspan="2">Walking distance to the nearest MRT exit: full within 400 m, zero beyond 1.2 km</td></tr>
+        <tr><td>Shopping & amenities</td><td>15</td><td>10</td><td colspan="2">Nearest shopping mall (60%, full within 500 m), nearest supermarket (20%, full within 300 m), nearest hawker centre (20%, full within 400 m)</td></tr>
+        <tr><td>Primary schools</td><td>10</td><td>25</td><td colspan="2">Any primary school within 1 km (60%), a popular one within 1 km (40%)</td></tr>
+      </table></div>
+      <p>Sellers' costs: buyer's stamp duty at the rates in force when they bought (no ABSD, as a first property), your interest rate as cost of capital, legal and agent fees from your profile, and seller's stamp duty where the hold was short. Rental yield, price against new launches, the HDB upgrader check, upcoming supply and new MRT lines are shown in each fact sheet and flags but don't count towards the score. Popular schools are those that balloted at Phase 2A, 2B or 2C in the 2025 P1 exercise. Verdicts: <b class="win">Winning</b> 75+, <b class="watch">Watchlist</b> 55–74, <b class="avoid">Avoid</b> below 55. A project where at least 5 real resales show sellers losing money is capped at Avoid.</p>
+    </div>
+  </details>
+
+  <details class="panel about">
+    <summary>About the data</summary>
+    <p>URA caveats (archive since mid-2017) and rental contracts, URA private residential price index, URA pipeline and developer sales, HDB resale prices, MOE school list, 2025 P1 ballot results (sgschooling.com), NEA hawker centres, SFA supermarkets, OneMap and OpenStreetMap walking routes. Floors are 5-level bands and unit type is inferred from size. Completion years and unit counts marked “checked” come from property portals; others are estimates. Updated monthly. Not financial advice.</p>
+  </details>
+</div>
+<button type="button" class="totop" id="totop" aria-label="Back to top" hidden>↑</button>
+
+<script type="application/json" id="data">__WCS_DATA__</script>
+<script>
+/* ---------- 中文 ---------- */
+const ZH_EXACT={
+"Project information":"项目资料",
+"Financial information":"财务资料",
+"Developer quality":"开发商质量",
+"Blocks":"座数",
+"Not rated":"未评级",
+"Too few resales to judge":"转售太少，无法判断",
+"Strong track record":"往绩强",
+"Mixed track record":"往绩一般",
+"Weak track record":"往绩弱",
+"3BR+ unit sizes traded":"成交的三房以上面积",
+"Property type":"物业类型",
+"Executive condominium":"执行共管公寓",
+"Condominium":"公寓",
+"Typical 3BR price":"三房典型价格",
+"median, last 12 months":"近12个月中位数",
+"median developer price":"开发商价格中位数",
+"Developer":"开发商",
+"Not listed":"未列出",
+"Include leasehold over 15 years old":"包括超过15年的地契项目",
+"Leasehold over 15 years old":"地契已超过15年",
+"Show all 2,000+ projects":"显示全部2,000多个项目",
+"Back to my criteria":"恢复我的条件",
+"Any":"不限",
+"Every private condo and EC with 3-bedroom-and-up units is scored. By default the list hides leasehold projects completed before 2012 (over 15 years old); freehold and 999-year projects have no age limit. All need units of 861 sq ft or more. By default projects need at least 200 units; where the unit count has not been checked, at least 25 resales in 5 years stands in for that.":"所有有三房及以上单位的私宅公寓和执行共管公寓都会评分。默认隐藏2012年前竣工（超过15年）的地契项目；永久和999年地契项目不限屋龄。所有项目须有861平方尺或以上的单位。默认要求至少200个单位；未核实单位数的项目，以5年内至少25宗转售代替。",
+"Ranks 3-bedroom-and-up condos on what past owners actually made, how easily units resell, walking distance to MRT, shopping nearby and primary schools. Tap a project for its verdict, prices by floor, a fair-price check and every seller's return.":"按过往业主的实际盈利、单位转售难易度、步行到地铁的距离、附近购物设施和小学，为三房及以上的公寓排名。点击项目可查看评级、各楼层价格、合理价评估和每位卖家的回报。",
+"About the data":"关于数据",
+"URA caveats (archive since mid-2017) and rental contracts, URA private residential price index, URA pipeline and developer sales, HDB resale prices, MOE school list, 2025 P1 ballot results (sgschooling.com), NEA hawker centres, SFA supermarkets, OneMap and OpenStreetMap walking routes. Floors are 5-level bands and unit type is inferred from size. Completion years and unit counts marked “checked” come from property portals; others are estimates. Not financial advice.":"URA 成交记录（2017年中起存档）与租约、URA 私宅价格指数、URA 供应管道与开发商销售数据、建屋局组屋转售价、教育部学校名单、2025年小一抽签结果（sgschooling.com）、NEA 小贩中心、SFA 超市、OneMap 和 OpenStreetMap 步行路线。楼层为每5层一个区间，户型按面积推算。标为“已核实”的竣工年份和单位数来自房产网站，其余为估计。不构成投资建议。",
+"Filters":"筛选",
+"Score weighting":"评分权重",
+"My priorities":"我的优先次序",
+"Backtested weights":"回测权重",
+"Your buying profile":"我的购房资料",
+"Used for the fair-price check. Past sellers' returns use first-property costs and the stamp duty rates in force when they bought.":"用于合理价评估。过往卖家的回报按首套房成本及其买入时适用的印花税率计算。",
+"MRT":"地铁",
+"Amenities":"设施",
+"Schools":"小学",
+"Does the score work? 2021–2026 backtest":"评分有效吗？2021–2026年回测",
+"Capped at Avoid: sellers lost money":"卖家亏损，评级上限为避开",
+"Sellers in profit":"获利卖家",
+"3BR+ psf":"三房以上 psf",
+"after costs":"扣除成本后",
+"Units sold":"已售单位",
+"Vs nearby resale":"对比附近转售",
+"Est. rental yield":"预估租金回报",
+"none yet":"暂无",
+"Prices and market":"价格与市场",
+"Project":"项目",
+"Mine":"我的",
+"Backtested":"回测",
+"Sellers' median net profit as a % of their purchase price (2/3 of the pillar, full at 30%) and share of sellers in profit (1/3). Purchases come from caveats since mid-2017; with fewer than 5 found, launch-price estimates are added at half weight. With under 3 in total, estimated from the project's past growth rate.":"卖家净利润中位数占买入价的百分比（占此项2/3，30%满分）及获利卖家比例（占1/3）。买入价来自2017年中以来的成交记录；找到少于5宗时，按推出价估算的交易以一半权重加入；总数少于3宗时，按项目过往涨幅估算。",
+"Share of units sold and recent sales (full once 90% is sold), scaled down for projects under 300 units":"已售单位比例和近期销售（售出90%即满分），少于300个单位的项目按比例降低",
+"Nearest shopping mall (60%, full within 500 m), nearest supermarket (20%, full within 300 m), nearest hawker centre (20%, full within 400 m)":"最近购物商场（60%，500米内满分）、最近超市（20%，300米内满分）、最近小贩中心（20%，400米内满分）",
+"Any primary school within 1 km (60%), a popular one within 1 km (40%)":"1公里内有小学（60%），1公里内有热门小学（40%）",
+"Sellers' costs: buyer's stamp duty at the rates in force when they bought (no ABSD, as a first property), your interest rate as cost of capital, legal and agent fees from your profile, and seller's stamp duty where the hold was short. Rental yield, price against new launches, the HDB upgrader check, upcoming supply and new MRT lines are shown in each fact sheet and flags but don't count towards the score. Popular schools are those that balloted at Phase 2A, 2B or 2C in the 2025 P1 exercise. Verdicts:":"卖家成本：按买入时适用税率计算的买方印花税（视为首套房，不含额外买方印花税）、以你的利率计算的资金成本、你资料中的律师费和中介费，以及持有期短时的卖方印花税。租金回报、与新盘的价差、组屋升级族负担能力、未来供应和新地铁线会在资料和标签中显示，但不计入分数。热门小学指2025年小一报名在2A、2B或2C阶段需要抽签的学校。评级：",
+"Projects by 2021 score":"按2021年分数分组",
+"Projects":"项目数",
+"Net return, 5 yrs":"5年净回报",
+"In profit":"获利比例",
+"Top fifth":"前20%",
+"2nd fifth":"第二个20%",
+"3rd fifth":"第三个20%",
+"4th fifth":"第四个20%",
+"Bottom fifth":"后20%",
+"Profit":"利润","Near MRT":"邻近地铁","Shopping & amenities":"购物与设施","Primary schools":"小学","Nearest mall":"最近商场","Supermarkets within 500 m":"500米内超市","Nearest hawker centre":"最近小贩中心","Mall within 500 m":"500米内有商场","Most matched sellers lost money":"多数匹配卖家亏损","Capped at Avoid: loss-making":"亏损项目，评级上限为避开","Estimated loss after costs over 5 yrs":"预计5年后扣除成本亏损","Most sub-sale sellers lost money":"多数期房转售卖家亏损",
+"Sellers' profit":"卖家利润","Closest to a mall":"离商场最近","Completed projects":"已竣工项目","Under construction":"在建项目","no benchmark yet":"暂无对比数据","no price history":"无价格记录","popular school ≤1 km":"1公里内有热门小学","school ≤1 km":"1公里内有小学","none ≤1 km":"1公里内没有","no data":"无数据",
+"Gates: leasehold projects must have completed in 2012 or later; freehold and 999-year projects have no age limit. All need units of 861 sq ft or more. By default projects need at least 200 units; where the unit count has not been checked, at least 25 resales in 5 years stands in for that.":"门槛：地契项目须在2012年或之后竣工；永久地契和999年地契项目不限屋龄。所有项目须有861平方尺或以上的单位。默认要求至少200个单位；未核实单位数的项目，以5年内至少25宗转售代替。",
+"Sellers' median net profit as a % of their purchase price (20, full at 30%) and share of sellers in profit (10), after your costs. Purchases come from caveats since mid-2017; with fewer than 5 found, launch-price estimates are added at half weight. With under 3 in total, estimated by buying a 3BR today and selling after 5 years at the project's past growth rate.":"卖家净利润中位数占买入价的百分比（20分，30%满分）及获利卖家比例（10分），已扣除你的成本。买入价来自2017年中以来的成交记录；找到少于5宗时，按推出价估算的交易以一半权重加入。总数少于3宗时，假设今天买入三房、按项目过往涨幅持有5年后卖出估算。",
+"Same, from matched sub-sales. With fewer than 3, estimated from the launch premium over nearby resale (at most 24 of 30, as it is only an estimate).":"同上，按匹配的期房转售计算。少于3宗时，按新盘价相对附近转售价的溢价估算（因仅为估计，最高24/30分）。",
+"Resales in the last 12 months: half on the count (full at 40), half on the share of units (full at 5% a year)":"近12个月转售：一半看宗数（40宗满分），一半看占单位比例（每年5%满分）",
+"Share of units sold (15) and recent sales (10; full once 90% is sold)":"已售单位比例（15）和近期销售（10；售出90%即满分）",
+"Walking distance to the nearest MRT exit: full within 400 m, zero beyond 1.2 km":"步行到最近地铁出口的距离：400米内满分，超过1.2公里为零",
+"Nearest shopping mall (9, full within 500 m), nearest supermarket (3, full within 300 m), nearest hawker centre (3, full within 400 m)":"最近购物商场（9，500米内满分）、最近超市（3，300米内满分）、最近小贩中心（3，400米内满分）",
+"Any primary school within 1 km (6), a popular one within 1 km (4)":"1公里内有小学（6），1公里内有热门小学（4）",
+"Rental yield, price against new launches, the HDB upgrader check, upcoming supply and new MRT lines are shown in each fact sheet and flags but don't count towards the score. Popular schools are those that balloted at Phase 2A, 2B or 2C in the 2025 P1 exercise. Verdicts:":"租金回报、与新盘的价差、组屋升级族负担能力、未来供应和新地铁线会在资料和标签中显示，但不计入分数。热门小学指2025年小一报名在2A、2B或2C阶段需要抽签的学校。评级：",
+"Winning Condo Screener":"赢家公寓筛选器",
+"Every freehold condo with 3-bedders, leasehold condos and ECs completed in about the last 15 years, and new projects still under construction. Each is scored on resale liquidity, price growth, walking distance to MRT, popular schools, rental yield, price against new launches, who can afford to buy it from you, and upcoming supply. Tap a project for its fact sheet, latest prices by floor, a fair-price check and past sellers' returns.":"涵盖所有有三房单位的永久地契公寓、约15年内竣工的地契公寓和执行共管公寓，以及仍在建的新项目。每个项目按转售流动性、价格涨幅、步行到地铁的距离、热门小学、租金回报、与新盘的价差、谁买得起你的房子，以及未来供应来评分。点击项目可查看资料、各楼层最新成交价、合理价评估和过往卖家的回报。",
+"Sources: URA caveats and rental contracts, URA pipeline, HDB resale prices, MOE school list, 2025 P1 ballot results (sgschooling.com), OneMap and OpenStreetMap walking routes. Floors are 5-level bands and unit type is inferred from size. Completion years and unit counts marked “checked” come from property portals; others are estimates. Not financial advice.":"数据来源：URA 成交记录（2017年中起存档）与租约记录、URA 私宅价格指数、URA 供应管道、建屋局组屋转售价、教育部学校名单、2025年小一抽签结果（sgschooling.com）、OneMap 和 OpenStreetMap 步行路线。楼层为每5层一个区间，户型按面积推算。标为“已核实”的竣工年份和单位数来自房产网站，其余为估计。不构成投资建议。",
+"Your buying profile and costs":"我的购房资料与成本",
+"Buyer":"买家身份",
+"Singapore citizen, 1st property":"新加坡公民，第一套房产","Singapore citizen, 2nd property":"新加坡公民，第二套房产","Singapore citizen, 3rd+ property":"新加坡公民，第三套及以上",
+"PR, 1st property":"永久居民，第一套房产","PR, 2nd property":"永久居民，第二套房产","PR, 3rd+ property":"永久居民，第三套及以上","Foreigner":"外国人",
+"Interest / cost of capital (% a year)":"利率／资金成本（每年 %）","Loan-to-value (%)":"贷款成数（%）","Loan tenure (years)":"贷款年限（年）",
+"Legal fees per side ($)":"每方律师费（$）","Agent fee buying (%)":"买房中介费（%）","Agent fee selling (%)":"卖房中介费（%）",
+"Include stamp duties (BSD, ABSD, SSD)":"计入印花税（BSD、ABSD、SSD）",
+"Stage":"阶段","Completed":"已竣工","Under construction / just completed":"在建／刚竣工","All":"全部",
+"Search":"搜索","Max walk to MRT":"到地铁最长步行","Min score":"最低分数","Region":"区域",
+"All regions":"所有区域","CCR (core central)":"CCR（核心中央区）","RCR (city fringe)":"RCR（市区边缘）","OCR (suburban)":"OCR（郊区）",
+"Tenure":"地契","All tenures":"所有地契","Freehold / 999-yr":"永久／999年地契","99-yr leasehold":"99年地契",
+"Sort by":"排序","Score":"分数","Sales, last 12 months":"近12个月成交量","Price growth a year":"每年价格涨幅","Rental yield":"租金回报",
+"Easiest for upgraders":"升级族最易负担","Discount to new launch":"相对新盘折扣","Lowest 3BR+ psf":"三房以上 psf 最低","Shortest walk to MRT":"到地铁步行最短",
+"At least 200 units":"至少200个单位","Primary school within 1 km":"1公里内有小学","Popular school within 1 km":"1公里内有热门小学","Include ECs":"包括执行共管公寓",
+"Ranked results":"排名结果","How the score works":"评分方法",
+"Gates: leasehold projects must have completed in 2012 or later; freehold and 999-year projects have no age limit. All need units of 861 sq ft or more and at least one resale. By default projects need at least 200 units; where the unit count has not been checked, at least 25 resales in 5 years stands in for that.":"门槛：地契项目须在2012年或之后竣工；永久地契和999年地契项目不限屋龄。所有项目须有861平方尺或以上的单位，且至少有一宗转售。默认要求至少200个单位；未核实单位数的项目，以5年内至少25宗转售代替。",
+"Pillar":"指标","Pts":"分","Measure":"计算方式","Full marks":"满分条件",
+"Liquidity":"流动性","3BR+ depth":"三房以上成交深度","Price growth":"价格涨幅","Location":"地段","Entry value":"入场价值","Next buyer":"下一位买家","Supply & upside":"供应与潜力",
+"Sales momentum":"销售势头","Premium vs resale":"对比转售溢价","Vs other launches":"对比其他新盘",
+"Resales in the last 12 months: half on the raw count, half on the share of total units":"近12个月转售：一半看宗数，一半看占总单位比例",
+"40 deals and 5% of units a year":"每年40宗且占单位5%",
+"3BR+ resales in last 12 months":"近12个月三房以上转售宗数","15 or more":"15宗或以上",
+"Median 3BR+ psf, first vs last 12 months of the 5-year record, annualised":"三房以上 psf 中位数，5年记录中首12个月对比最近12个月，年化","6% a year":"每年6%",
+"Walking distance to the nearest MRT exit (12), a primary school within 1 km (5), a popular school within 1 km (3)":"步行到最近地铁出口的距离（12）、1公里内有小学（5）、1公里内有热门小学（3）","Under 400 m walk":"步行400米以内",
+"Median 3BR rent × 12 ÷ median 3BR price":"三房月租中位数 × 12 ÷ 三房价格中位数","3.5% gross or more":"毛回报3.5%或以上",
+"3BR+ psf vs new-launch psf within 2 km":"三房以上 psf 对比2公里内新盘 psf","30% cheaper or more":"便宜30%或以上",
+"Median 3BR price ÷ median 5-room HDB price within 1.5 km":"三房价格中位数 ÷ 1.5公里内五房式组屋价格中位数","2× or less":"2倍或以下",
+"Units under construction or in the URA pipeline within 2 km (penalty), new MRT line within 800 m (bonus)":"2公里内在建或 URA 管道中的单位（扣分）、800米内的新地铁线（加分）","No big supply nearby":"附近没有大量供应",
+"Under-construction projects have no resale history, so they are scored differently:":"在建项目没有转售记录，因此评分方式不同：",
+"Share of units sold (15) and units sold in the last 12 months (10; full marks once 90% is sold), from URA developer sales":"已售单位比例（15）和近12个月售出单位（10；售出90%即满分），来自 URA 开发商销售数据","90% sold":"售出90%",
+"Current 3BR+ psf vs completed resale 3BR+ psf within 1.5 km":"目前三房以上 psf 对比1.5公里内已竣工项目的转售 psf","15% premium or less":"溢价15%或以下",
+"Psf vs other new launches within 2 km":"psf 对比2公里内其他新盘","10% cheaper":"便宜10%",
+"Same as completed projects":"与已竣工项目相同",
+"Median 3BR rent within 1 km ÷ this project's 3BR price":"1公里内三房租金中位数 ÷ 本项目三房价格","3.5% or more":"3.5%或以上",
+"Other new units within 2 km (penalty), new MRT line within 800 m (bonus)":"2公里内其他新单位（扣分）、800米内的新地铁线（加分）","No other big launches nearby":"附近没有其他大型新盘",
+"Popular schools are those that balloted at Phase 2A, 2B or 2C in the 2025 P1 exercise. Verdicts:":"热门小学指2025年小一报名在2A、2B或2C阶段需要抽签的学校。评级：",
+"Winning":"赢家","Watchlist":"观察","Avoid":"避开",
+"Address":"地址","Completion":"竣工","Total units":"总单位数","Nearest MRT":"最近地铁站","New MRT nearby":"附近新地铁站","Primary schools ≤1 km":"1公里内小学",
+"3BR+ psf now / 5 yrs ago":"三房以上 psf 现在／5年前","Median rent, last 12 months":"近12个月租金中位数","New launches within 2 km":"2公里内新盘",
+"Upcoming supply within 2 km":"2公里内未来供应","Sellers in profit after costs":"扣除成本后获利的卖家","Median net ROI a year":"每年净回报中位数",
+"Developer":"开发商","Launched / TOP":"推出／TOP","Launched / expected TOP":"推出／预计 TOP","Units sold":"已售单位","3BR+ psf now / at launch":"三房以上 psf 现在／推出时",
+"Nearby completed resale":"附近已竣工项目转售价","Other new launches within 2 km":"2公里内其他新盘","Rent nearby (3BR)":"附近租金（三房）","Other new supply within 2 km":"2公里内其他新供应","Sub-sale sellers in profit":"获利的期房转售卖家",
+"Completed; sales still count as sub-sales until its CSC is issued":"已竣工；在颁发法定竣工证书（CSC）前，交易仍算期房转售",
+"Fair-price check":"合理价评估","Size (sq ft)":"面积（平方尺）","Floor":"楼层","Asking price ($)":"叫价（$）","Plan to hold (yrs)":"计划持有（年）",
+"Fair value":"合理价值","Below market":"低于市价","Above market":"高于市价","Within market":"合理范围内",
+"Stamp duty":"印花税","Not included":"未计入","Cash up front":"首期现金","Monthly mortgage":"每月房贷",
+"Too few sales in the last 24 months to value this unit.":"近24个月成交太少，无法评估此单位。",
+"Latest transacted price by floor and unit type":"按楼层和户型的最新成交价","Latest developer price by floor and unit type":"按楼层和户型的最新开发商价格",
+"3BR+ transactions and sellers' returns":"三房以上成交与卖家回报","3BR+ transactions and sub-sale returns":"三房以上成交与期房转售回报",
+"Month":"月份","Type":"户型","Size":"面积","Sold":"售价","Psf":"psf","Sale":"类型","Price":"价格","Bought (est.)":"买入（估计）","Held":"持有","Gross gain":"毛利","Costs":"成本","Net profit":"净利","ROI":"回报率","ROI/yr":"年化回报",
+"New sale":"新盘","Sub-sale":"期房转售","Resale":"二手转售","Sub-sales":"期房转售","Developer sale":"开发商销售",
+"Purchase not in the 5-year URA record":"买入记录不在 URA 五年数据内","Original purchase not found":"未找到原始买入",
+"Not checked":"未核实","Unknown":"未知","Estimated from straight-line distance":"按直线距离估算","None within 1 km":"1公里内没有","None":"无",
+"No recent 3BR+ contracts":"近期无三房以上租约","Too few HDB sales within 1.5 km":"1.5公里内组屋成交太少","Too few to compare":"数据不足","None in URA pipeline":"URA 管道中没有",
+"No matched resales":"无匹配的转售","No sub-sales yet":"暂无期房转售","Not listed":"未列出","popular":"热门","very popular":"非常热门",
+"No resale in the last 12 months":"近12个月无转售","3BR+ psf has fallen":"三房以上 psf 下跌","Within 10% of new-launch psf":"与新盘 psf 相差不到10%",
+"Out of reach for most HDB upgraders":"多数组屋升级族难以负担","Low rental yield":"租金回报偏低","Completion year approximate":"竣工年份为估计",
+"Very liquid":"流动性很高","Strong price growth":"价格涨幅强劲","Affordable for nearby HDB upgraders":"附近组屋升级族负担得起","Close to nearby resale prices":"接近附近转售价",
+"no benchmark":"无对比数据","no rent data":"无租金数据","no HDB nearby":"附近无组屋","no pipeline":"无新供应","no other supply":"无其他供应","no deals":"无成交","no recent contracts":"近期无租约",
+"Loading transactions…":"正在加载成交数据…",
+"Summary":"概览","Prices":"价格","Sales and returns":"成交与回报","Project and location":"项目与地段","Growth / yr":"年涨幅","Resales / yr":"年转售","Yield":"回报率","vs 5-rm HDB":"对比五房组屋","Vs resale":"对比转售","This sale":"本次成交","Seller's purchase and return":"卖家买入与回报","n/a":"无"
+};
+const MZ={Jan:1,Feb:2,Mar:3,Apr:4,May:5,Jun:6,Jul:7,Aug:8,Sep:9,Oct:10,Nov:11,Dec:12};
+const ZH_RULES=[
+[/^(\d+) projects? in this tracker · (\d+)% of ([\d,]+) traced sellers in profit · median ([−\-\d.]+%) a year$/g,"本追踪器中 $1 个项目 · $3 位可追溯卖家中 $2% 获利 · 每年中位数 $4"],[/^(\d+) projects? in this tracker$/g,"本追踪器中 $1 个项目"],
+[/^(\d+)% cheaper than new$/g,"比新盘便宜 $1%"],[/^(\d+)% dearer than new$/g,"比新盘贵 $1%"],[/^([\d,]+) sq ft site$/g,"占地 $1 平方尺"],[/^([\d,]+)–([\d,]+) sq ft$/g,"$1–$2 平方尺"],[/ · (\d+) in last 12 months$/g," · 近12个月 $1 个"],
+[/^matched resales · /g,"匹配转售 · "],[/^incl\. launch estimates · /g,"含推出价估计 · "],
+[/^District (\d+): (.+)$/g,"第 $1 区：$2"],[/^Projects within 1 km of (.+) MRT \((.+)\)$/g,"$1 地铁站（$2）1公里内的项目"],[/^([\d,]+) m to (.+)$/g,"距 $2 $1 米"],
+[/^5 yrs ago (\$[\d,]+)$/g,"5年前 $1"],[/^3BR (\$[\d,]+)\/mo nearby$/g,"附近三房 $1/月"],[/^3BR (\$[\d,]+)\/mo$/g,"三房 $1/月"],[/^(\$[\d,]+) psf nearby$/g,"附近 $1 psf"],[/^median ([−\-\d.]+%) a year$/g,"每年中位数 $1"],[/^(\d+) sub-sales$/g,"$1 宗期房转售"],[/^([\d,]+) of ([\d,]+)$/g,"$1 / $2"],
+[/^Each of (\d+) completed projects was scored as at (.+?) using only transactions known then, then compared with what its 3BR\+ resale prices did over the next five years to (.+?)\. The private home price index rose (.+?) a year over the same period\.$/g,"$1 个已竣工项目以 $2 当时已知的成交记录评分，再对比其三房以上转售价在之后五年（至 $3）的表现。同期私宅价格指数每年上涨 $4。"],
+[/^My priorities:/g,"我的优先次序："],[/^Backtested weights:/g,"回测权重："],
+[/rank correlation between score and later growth ([−\-\d.]+) \(0 means no link, 1 a perfect one\), compared with ([−\-\d.]+) for the backtested weights setting\./g,"分数与之后涨幅的排名相关系数为 $1（0表示无关联，1表示完全一致），回测权重为 $2。"],
+[/rank correlation between score and later growth ([−\-\d.]+) \(0 means no link, 1 a perfect one\), compared with ([−\-\d.]+) for the my priorities setting\./g,"分数与之后涨幅的排名相关系数为 $1（0表示无关联，1表示完全一致），我的优先次序为 $2。"],
+[/^How each pillar related to later growth: (.+)\. Projects near MRT and malls were already priced higher in 2021, so they grew a little less; schools and liquidity pointed to stronger growth\.$/g,(_,x)=>"各项指标与之后涨幅的关系："+x.replace("Profit","利润").replace("Liquidity","流动性").replace("Near MRT","邻近地铁").replace("Shopping & amenities","购物与设施").replace("Primary schools","小学")+"。邻近地铁和商场的项目在2021年已有较高定价，因此涨幅略低；小学和流动性则预示较强的涨幅。"],
+[/^Net return assumes buying a 3BR at the 2021 median price and selling at the 2026 median, after first-property costs\. Location, amenity and school inputs use today's values\. The backtested weights were chosen using this same period, so their result is optimistic\. 2021–2026 was a rising market, so most projects made money either way\.$/g,"净回报假设以2021年中位价买入三房、以2026年中位价卖出，并扣除首套房成本。地段、设施和小学数据使用现今数值。回测权重是根据同一时期选出的，因此结果偏乐观。2021–2026年是上涨市场，多数项目无论如何都获利。"],
+[/Sellers' costs: buyer's stamp duty at the rates when they bought \(no ABSD\), ([\d.]+)% a year cost of capital, (\$[\d,]+) legal fees each side, ([\d.]+)% \/ ([\d.]+)% agent fees, and seller's stamp duty where the hold was short\./g,"卖家成本：按买入时税率计算的买方印花税（不含额外买方印花税）、每年 $1% 资金成本、每方律师费 $2、中介费 $3% / $4%，以及持有期短时的卖方印花税。"],
+[/Sellers' costs: buyer's stamp duty at the rates when they bought \(no ABSD\), cost of capital, legal and agent fees, and seller's stamp duty for the holding period\./g,"卖家成本：按买入时税率计算的买方印花税（不含额外买方印花税）、资金成本、律师费和中介费，以及按持有期计算的卖方印花税。"],
+[/\. A project where at least 5 real resales show sellers losing money is capped at Avoid\./g,"。若至少5宗真实转售显示卖家亏损，项目评级上限为避开。"],
+[/Purchase found for (\d+) of (\d+), estimated for (\d+)$/g,"$2 宗中找到 $1 宗买入记录，$3 宗为估计"],[/Purchase found for (\d+) of (\d+)$/g,"$2 宗中找到 $1 宗买入记录"],
+[/^Bought before (.+), price unknown$/g,"$1 前买入，价格未知"],[/ launch \(est\.\)/g," 年推出（估计）"],[/ \((\d+) matched \+ (\d+) est\.\)/g,"（$1 宗匹配 + $2 宗估计）"],[/ \((\d+) matched\)/g,"（$1 宗匹配）"],[/ · (\d+) of (\d+) sellers in profit/g," · $2 位卖家中 $1 位获利"],
+[/The purchase is the earliest unclaimed sale of the same size and floor band at least 3 years before, from caveats since (.+?), so it may be a neighbouring unit\. Rows marked ~ assume the seller bought at launch, priced from the project's (\d+) prices backdated with URA's price index\./g,"买入价取 $1 以来同面积、同楼层区间、至少早3年且未被认领的最早一宗成交，因此可能是相邻单位。标 ~ 的行假设卖家在推出时买入，以项目 $2 年的价格按 URA 价格指数回推估算。"],
+[/A sub-sale is matched to the earliest unclaimed developer sale/g,"期房转售匹配最早一宗未被认领的开发商销售"],
+[/^est\. ([+−\-][\d.]+%) net after 5 yrs at ([+−\-]?[\d.]+%) a year/g,"按每年 $2 涨幅估算，5年后净回报 $1"],[/ · (\d+) of (\d+) matched sellers in profit/g," · $2 宗匹配中 $1 宗获利"],
+[/^median ([+−\-][\d.]+%) of price · (\d+)% in profit \((\d+)\)$/g,"中位数 $1（占买入价）· $2% 获利（$3 宗）"],[/^est\. from ([+−\-]?[\d.]+%) a year growth$/g,"按每年 $1 涨幅估算"],[/^est\. from ([+−\-]?[\d.]+%) vs nearby resale$/g,"按对比附近转售 $1 估算"],[/^Nearest ([\d,]+) m$/g,"最近 $1 米"],
+[/Singapore private condos · URA caveats to /g,"新加坡私宅 · URA 成交记录截至 "],
+[/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{4})\b/g,(_,m,y)=>`${y}年${MZ[m]}月`],
+[/Showing (\d+) of (\d+)\./g,"显示 $2 条中的 $1 条。"],[/ · New sale/g," · 新盘"],[/ · Resale/g," · 二手转售"],[/ · Sub-sale/g," · 期房转售"],[/^(\d+) of (\d+)$/g,"$1 / $2"],[/^matched resales$/g,"宗匹配转售获利"],[/^after costs$/g,"（扣除成本后获利）"],[/below (\d+)\. A project scoring under 6 on profit is loss-making and is capped at Avoid, whatever its other scores\./g,"低于 $1。利润得分低于6分的项目视为亏损，无论其他得分如何，评级上限为避开。"],[/below (\d+)\./g,"低于 $1。"],[/no deals/g,"无成交"],[/([−\-]?\d+%) vs nearby resale/g,"对比附近转售 $1"],[/([−\-]?\d+%) vs resale/g,"对比转售 $1"],[/This launch is ([\d.]+%) lower/g,"本项目低 $1"],
+[/Costs use your buying profile: ([\d.]+)% a year cost of capital, (\$[\d,]+) legal fees each side, ([\d.]+)% \/ ([\d.]+)% agent fees(, BSD and ABSD at today's rates, plus seller's stamp duty where the hold was short)?\./g,
+  (_,r,l,a,b,d)=>`成本按你的购房资料计算：每年 ${r}% 资金成本、每方律师费 ${l}、中介费 ${a}% / ${b}%${d?"，并按现行税率计入买方印花税和额外买方印花税，持有期短时计入卖方印花税":""}。`],
+[/A sub-sale is matched to the latest developer sale of the same size and floor band at least 6 months earlier, so it may be a neighbouring unit\. Costs use your buying profile, including seller's stamp duty for the holding period\./g,"期房转售匹配同面积、同楼层区间、至少早6个月的最近一宗开发商销售，因此可能是相邻单位。成本按你的购房资料计算，并按持有期计入卖方印花税。"],
+[/Median psf, last 12 months:/g,"近12个月 psf 中位数："],
+[/(\d+) projects · (\d+) winning/g,"$1 个项目 · $2 个赢家"],
+[/Show (\d+) more/g,"再显示 $1 个"],
+[/Recently completed, TOP ~/g,"新近竣工，TOP 约 "],[/Under construction, TOP ~/g,"在建，预计 TOP 约 "],[/TOP ~/g,"TOP 约 "],
+[/age unknown/g,"屋龄未知"],[/ · Freehold · /g," · 永久地契 · "],[/ · EC · /g," · 执行共管公寓 · "],[/ · (\d+)-yr · /g," · $1年地契 · "],
+[/(\d+) yrs from (\d+)/g,"$1年地契（$2年起）"],[/^Freehold$/g,"永久地契"],
+[/ m walk \(~(\d+) min\)/g," 米步行（约 $1 分钟）"],[/(\d+) min walk to MRT/g,"步行 $1 分钟到地铁"],[/(\d+) min walk/g,"步行 $1 分钟"],
+[/ m walk \+ popular school/g," 米步行 + 热门小学"],[/ m walk \+ school/g," 米步行 + 小学"],[/ m walk/g," 米步行"],
+[/Small project: /g,"小型项目："],[/Likely under 200 units/g,"可能少于200个单位"],
+[/([\d,]+) other new units within 2 km/g,"2公里内另有 $1 个新单位"],[/([\d,]+) new units coming within 2 km/g,"2公里内将有 $1 个新单位"],
+[/(\d+) popular schools? within 1 km/g,"1公里内有 $1 所热门小学"],[/New MRT: /g,"新地铁站："],[/Yield ([\d.]+%)/g,"租金回报 $1"],
+[/Only (\d+%) sold/g,"仅售出 $1"],[/(\d+%) above nearby resale/g,"比附近转售高 $1"],[/(\d+) of (\d+) sub-sale sellers in profit/g,"$2 宗期房转售中 $1 宗获利"],
+[/(\d+) of (\d+) matched resales/g,"$2 宗匹配转售中 $1 宗获利"],[/(\d+) of (\d+) after costs/g,"扣除成本后 $2 宗中 $1 宗获利"],[/(\d+) sub-sales, none matched/g,"$1 宗期房转售，均未匹配"],
+[/Median net ROI ([−\-\d.]+%) a year/g,"每年净回报中位数 $1"],
+[/([\d,]+) of ([\d,]+) \((\d+%)\)/g,"已售 $1 / $2（$3）"],[/(\d+) caveats lodged/g,"已登记 $1 宗"],[/(\d+) sold in the last 12 months/g,"近12个月售出 $1 个"],
+[/ psf \(3BR\+, 1\.5 km\)/g," psf（三房以上，1.5公里内）"],[/This launch is ([\d.]+%) higher/g,"本项目高出 $1"],
+[/([\d.]+%) estimated gross yield/g,"预估毛回报 $1"],[/([\d.]+%) gross yield on a 3BR/g,"三房毛租金回报 $1"],[/([\d.]+%) gross yield/g,"毛回报 $1"],
+[/3BR (\$[\d.]+[Mk]) = ([\d.]+)× a nearby 5-room HDB \((\$[\d.]+[Mk])\)/g,"三房 $1 = 附近五房式组屋（$3）的 $2 倍"],
+[/ psf median/g," psf（中位数）"],[/([\d,]+) units in (\d+) projects?/g,"$2 个项目共 $1 个单位"],[/ \(checked\)/g,"（已核实）"],[/ \(from lease\)/g,"（按地契推算）"],[/ \(from launch\)/g,"（按推出时间推算）"],[/ \(approximate\)/g,"（估计）"],[/ \(URA\)/g,"（URA）"],[/pre-2000/g,"2000年前"],
+[/([\d,]+) units coming/g,"$1 个单位将推出"],[/([\d,]+) units nearby/g,"附近 $1 个单位"],[/needs ([−\-\d.]+%) a year/g,"每年需涨 $1"],[/([\d,]+) units\b/g,"$1 个单位"],
+[/(\d+) resales in 12 mths/g,"12个月内 $1 宗转售"],[/, ([\d.]+%) of units/g,"，占单位 $1"],[/(\d+) 3BR\+ resales/g,"$1 宗三房以上转售"],
+[/(\d+) sold in 12 mths/g,"12个月内售出 $1 个"],[/([−\-\d.]+%) a year/g,"每年 $1"],[/([\d.]+%) est\. gross/g,"预估毛回报 $1"],[/([\d.]+%) gross/g,"毛回报 $1"],
+[/(\d+)% below new/g,"比新盘低 $1%"],[/\+([\d.]+%) vs nearby resale/g,"比附近转售高 $1"],[/(\d+)% cheaper/g,"便宜 $1%"],[/(\d+)% dearer/g,"贵 $1%"],
+[/([\d.]+)× 5-room HDB/g,"五房式组屋的 $1 倍"],[/([\d,]+) units coming/g,"$1 个单位将推出"],[/([\d,]+) units nearby/g,"附近 $1 个单位"],[/ \+ new MRT/g," + 新地铁"],
+[/(\d+%) sold/g,"已售 $1"],[/\+(\d+%) vs resale/g,"比转售高 $1"],[/([\d.]+%) yield/g,"回报 $1"],[/([\d.]+)× HDB/g,"组屋价 $1 倍"],[/([−\-\d.]+%)\/yr/g,"$1/年"],[/(\d+) resales\/yr/g,"每年 $1 宗转售"],
+[/ sales, last 24 months/g," 宗成交（近24个月）"],[/ psf per floor/g," psf／每层"],
+[/BSD (\$[\d,]+)/g,"买方印花税 $1"],[/ \+ ABSD (\$[\d,]+)/g," + 额外买方印花税 $1"],
+[/(\d+)% down \+ duties \+ fees/g,"$1% 首付 + 印花税 + 费用"],[/ over (\d+) yrs at ([\d.]+%)/g,"，$1 年，利率 $2"],
+[/Market rent \((\d)BR\)/g,"市场租金（$1房）"],[/\/mo\b/g,"/月"],[/Break-even sale in (\d+) yrs/g,"$1 年后保本售价"],[/needs ([−\-\d.]+%) a year/g,"每年需涨 $1"],[/includes (\d+)% SSD/g,"含 $1% 卖方印花税"],
+[/(\d+(?:\.\d)?) yrs\b/g,"$1 年"],[/ sf\b/g," 平方尺"],[/(\d)BR\+/g,"$1房以上"],[/(\d)BR\b/g,"$1房"]
+];
+let LANG="en"; try{LANG=localStorage.getItem("wcs-lang")||"en"}catch(e){}
+function tr(root){
+  const it=document.createTreeWalker(root,4); let n;
+  while(n=it.nextNode()){
+    const el=n.parentElement; if(!el||el.closest("script,style,.name,.notr"))continue;
+    if(n.__en===undefined)n.__en=n.nodeValue;
+    if(LANG!=="zh"){n.nodeValue=n.__en;continue}
+    const raw=n.__en, t=raw.trim(); if(!t)continue;
+    let out=ZH_EXACT[t];
+    if(out===undefined){out=t;for(const[re,rp]of ZH_RULES)out=out.replace(re,rp)}
+    n.nodeValue=raw.replace(t,out);
+  }
+  const q=document.getElementById("q"); if(q)q.placeholder=LANG==="zh"?"项目、地铁站或邮区（D1–D28）":"Project, MRT or D1–D28";
+  document.documentElement.lang=LANG==="zh"?"zh-Hans":"en";
+  const b=document.getElementById("lang"); if(b)b.textContent=LANG==="zh"?"English":"中文";
+}
+
+const $=id=>document.getElementById(id), clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+let D=null, byProj={}, shown=30, openId=null, typeFilter={}, listN={}, calc={}, VIEW="done", QFL=new Set(), SL=new Set();
+try{SL=new Set(JSON.parse(localStorage.getItem("wcs-shortlist")||"[]"))}catch(e){}
+const mlabel=m=>MON[((m%12)+12)%12]+" "+Math.floor(m/12);
+const money=v=>Math.abs(v)>=1e6?"$"+(v/1e6).toFixed(2)+"M":"$"+Math.round(v/1e3)+"k";
+const dollars=v=>"$"+Math.round(v).toLocaleString();
+const cls=v=>v>=0?"pos":"neg";
+const signed=v=>(v<0?"−":"+")+money(Math.abs(v));
+const utype=sqft=>sqft<1130?"3BR":sqft<1453?"4BR":"5BR+";
+const bedsOf=sqft=>sqft<1130?3:sqft<1453?4:5;
+const pct=(v,d=1)=>v==null?"n/a":(v*100).toFixed(d)+"%";
+const spct=(v,d=0)=>(v>=0?"+":"−")+pct(Math.abs(v),d);
+const SALE={1:"New sale",2:"Sub-sale",3:"Resale"};
+const yr=p=>!p.top?"":p.topsrc==="verified"?String(p.top):p.topsrc==="approx"&&p.top<2000?"pre-2000":"~"+p.top;
+const walkM=p=>p.walkM??Math.round(p.mrtM*1.3);
+const mins=m=>Math.max(1,Math.round(m/80));
+const floorMid=f=>{const a=String(f).match(/\d+/g);return a?a.map(Number).reduce((x,y)=>x+y)/a.length:null};
+const pctile=(a,q)=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),i=(s.length-1)*q,l=Math.floor(i);return s[l]+(s[Math.min(l+1,s.length-1)]-s[l])*(i-l)};
+
+const DIST={1:"Raffles Place, Cecil, Marina, People's Park",2:"Anson, Tanjong Pagar",3:"Queenstown, Tiong Bahru",4:"Telok Blangah, Harbourfront",5:"Pasir Panjang, Hong Leong Garden, Clementi New Town",6:"High Street, Beach Road",7:"Middle Road, Golden Mile",8:"Little India",9:"Orchard, Cairnhill, River Valley",10:"Ardmore, Bukit Timah, Holland Road, Tanglin",11:"Watten Estate, Novena, Thomson",12:"Balestier, Toa Payoh, Serangoon",13:"Macpherson, Braddell",14:"Geylang, Eunos",15:"Katong, Joo Chiat, Amber Road",16:"Bedok, Upper East Coast, Eastwood, Kew Drive",17:"Loyang, Changi",18:"Tampines, Pasir Ris",19:"Serangoon Garden, Hougang, Punggol, Sengkang",20:"Bishan, Ang Mo Kio",21:"Upper Bukit Timah, Clementi Park, Ulu Pandan",22:"Jurong",23:"Hillview, Dairy Farm, Bukit Panjang, Choa Chu Kang",24:"Lim Chu Kang, Tengah",25:"Kranji, Woodgrove, Woodlands",26:"Upper Thomson, Springleaf",27:"Yishun, Sembawang",28:"Seletar"};
+let QF={type:"none"};
+function parseQ(raw){
+  const q=raw.trim(); if(!q)return {type:"none"};
+  const dm=q.match(/^(?:d|district)\s*0?(\d{1,2})(?![\d])/i);
+  if(dm&&DIST[+dm[1]])return {type:"d",n:+dm[1]};
+  const base=q.replace(/\s*\(.*\)\s*$/,"").replace(/\s+(mrt|lrt)(\s+station)?$/i,"").replace(/\s+station$/i,"").trim().toLowerCase();
+  const st=(D.stations||[]).find(([n])=>n.toLowerCase()===base);
+  if(st)return {type:"st",name:st[0],codes:st[1]};
+  return {type:"text",q:q.toLowerCase()};
+}
+const hay=p=>p._h??=(p.name+" "+p.street+" "+p.mrt+" "+(p.walkMrt||"")+" d"+p.district+" "+(DIST[p.district]||"")+" "+(p.nearSt||[]).map(x=>x[0]).join(" ")).toLowerCase();
+const stDist=p=>{const h=(p.nearSt||[]).find(([n])=>n===QF.name);return h?h[1]:null};
+function qMatch(p){
+  if(QF.type==="none")return true;
+  if(QF.type==="d")return p.district===QF.n;
+  if(QF.type==="st"){const d=stDist(p);return d!=null&&d<=1000}
+  return hay(p).includes(QF.q);
+}
+function qHint(){
+  const h=$("qhint");
+  h.textContent=QF.type==="d"?`District ${QF.n}: ${DIST[QF.n]}`:QF.type==="st"?`Projects within 1 km of ${QF.name} MRT (${QF.codes.join("/")})`:"";
+  tr(h);
+}
+function buildList(){
+  const o=[];
+  for(let n=1;n<=28;n++)o.push(`D${n} ${DIST[n]}`);
+  for(const[n,c]of D.stations||[])o.push(`${n} MRT (${c.join("/")})`);
+  for(const p of D.projects)o.push(p.name);
+  $("qlist").innerHTML=[...new Set(o)].map(v=>`<option value="${esc(v)}"></option>`).join("");
+}
+/* ---------- costs ---------- */
+const S={};
+const SETTINGS=["buyer","rate","ltv","tenor","legal","agentB","agentS","duty"];
+function readSettings(){
+  S.buyer=$("buyer").value; S.rate=+$("rate").value/100; S.ltv=+$("ltv").value/100; S.tenor=+$("tenor").value;
+  S.legal=+$("legal").value; S.agentB=+$("agentB").value/100; S.agentS=+$("agentS").value/100; S.duty=$("duty").checked;
+  try{localStorage.setItem("wcs-settings",JSON.stringify(SETTINGS.map(k=>k==="duty"?$(k).checked:$(k).value)))}catch(e){}
+}
+try{const s=JSON.parse(localStorage.getItem("wcs-settings")||"null");if(s)SETTINGS.forEach((k,i)=>{if(k==="duty")$(k).checked=s[i];else $(k).value=s[i]})}catch(e){}
+function bsd(p){const t=[[180000,.01],[180000,.02],[640000,.03],[500000,.04],[1500000,.05],[Infinity,.06]];let r=p,d=0;for(const[w,x]of t){const a=Math.min(r,w);d+=a*x;r-=a;if(r<=0)break}return d}
+const ABSD={sc1:0,sc2:.2,sc3:.3,pr1:.05,pr2:.3,pr3:.35,fr:.6};
+const absd=p=>p*ABSD[S.buyer];
+const ssdRate=y=>y<1?.16:y<2?.12:y<3?.08:y<4?.04:0; // bought on/after 4 Jul 2025
+function buyCosts(price){const duties=S.duty?bsd(price)+absd(price):0;return {bsd:S.duty?bsd(price):0,absd:S.duty?absd(price):0,duties,legal:S.legal,agent:price*S.agentB}}
+function roi(b,s,yrs,ssd=0){
+  const bc=buyCosts(b), capital=(b+bc.duties)*S.rate*yrs, sell=s*S.agentS+S.legal+(S.duty?s*ssd:0);
+  const costs=bc.duties+bc.legal+bc.agent+capital+sell, net=s-b-costs;
+  return {yrs,gross:s-b,costs,net,roi:net/b,ann:yrs>0?net/b/yrs:0};
+}
+// SSD by purchase date: from 4 Jul 2025 16/12/8/4% within 4 yrs; 11 Mar 2017 to 3 Jul 2025 12/8/4% within 3 yrs
+function ssdFor(buyAbs,yrs){
+  if(buyAbs>=2025*12+6)return yrs<1?.16:yrs<2?.12:yrs<3?.08:yrs<4?.04:0;
+  return yrs<1?.12:yrs<2?.08:yrs<3?.04:0;
+}
+// Past sellers: first-property buyer, BSD at the rates in force when they bought, SSD by holding period
+function bsdAt(p,m){
+  const t=m<2018*12+1?[[180000,.01],[180000,.02],[Infinity,.03]]:m<2023*12+1?[[180000,.01],[180000,.02],[640000,.03],[Infinity,.04]]:[[180000,.01],[180000,.02],[640000,.03],[500000,.04],[1500000,.05],[Infinity,.06]];
+  let r=p,d=0;for(const[w,x]of t){const a=Math.min(r,w);d+=a*x;r-=a;if(r<=0)break}return d}
+function sellerRoi(b,s,buyAbs,yrs){
+  const duty=bsdAt(b,buyAbs), capital=(b+duty)*S.rate*yrs, sell=s*S.agentS+S.legal+s*ssdFor(buyAbs,yrs);
+  const costs=duty+S.legal+b*S.agentB+capital+sell, net=s-b-costs;
+  return {yrs,gross:s-b,costs,net,roi:net/b,ann:yrs>0?net/b/yrs:0};
+}
+// Purchases are matched in the data build (caveat archive from mid-2017; launch-price estimates before that)
+function matchPurchases(list){
+  for(const r of list){
+    delete r.ret;
+    if(r.bp==null||r.sale===1)continue;
+    r.buy={m:r.bm,price:r.bp,est:!!r.est};
+    const yrs=(r.m-r.bm)/12; r.ret=sellerRoi(r.bp,r.price,D.asOf+r.bm,yrs);
+  }
+}
+
+const covText=p=>{const[m,e,t]=p.matchCov||[0,0,0];return t?`Purchase found for ${m} of ${t}${e?`, estimated for ${e}`:""}`:""};
+/* ---------- scoring ---------- */
+/* profit: sellers' net profit as % of purchase price (matched resales or sub-sales); fallbacks when too few */
+function profitScore(p){
+  const all=(byProj[p.id]||[]).filter(r=>r.ret), m=all.filter(r=>!r.buy.est), e=all.filter(r=>r.buy.est);
+  const stats=a=>{const rois=a.map(r=>r.ret.roi).sort((x,y)=>x-y);return {med:rois[Math.floor(rois.length/2)],win:a.filter(r=>r.ret.net>0).length/a.length}};
+  const sc=a=>20*clamp(a.med/0.30)+10*a.win;
+  if(m.length>=5||(m.length>=3&&!e.length)){const a=stats(m);return {v:sc(a),why:`median ${spct(a.med,1)} of price · ${Math.round(a.win*100)}% in profit (${m.length} matched)`,est:null,m:all,nm:m.length}}
+  if(m.length+e.length>=3){
+    const w=[...m,...m,...e], a=stats(w);   // matched sales count double
+    return {v:sc(a),why:`median ${spct(a.med,1)} of price · ${Math.round(a.win*100)}% in profit (${m.length} matched + ${e.length} est.)`,est:null,m:all,nm:m.length};
+  }
+  let est=null, why="";
+  if(p.uc){ if(p.premium!=null)why="est. from "+spct(p.premium)+" vs nearby resale" }
+  else if(p.cagr!=null){const b=p.q3||2e6, r=sellerRoi(b,b*Math.pow(1+p.cagr,5),D.asOf,5);est=r.roi;why=`est. ${spct(est,1)} net after 5 yrs at ${pct(p.cagr)} a year`}
+  let v=p.uc?(p.premium==null?12:24*clamp((0.6-p.premium)/0.45)):est==null?0:20*clamp(est/0.30)+(est>0?5:0);
+  if(all.length){const a=stats(all);v=(v+sc(a))/2;why+=` · ${all.filter(r=>r.ret.net>0).length} of ${all.length} sellers in profit`}
+  return {v,why:why||"no price history",est,m:all,nm:m.length};
+}
+function amenScore(p){
+  if(!p.mall)return 0;
+  return 9*clamp((1500-p.mall[1])/1000)+3*clamp((800-(p.supM??9999))/500)+3*clamp((1200-(p.hawkM??9999))/800);
+}
+const amenWhy=p=>p.mall?`${p.mall[0]} ${p.mall[1].toLocaleString()} m`:"no data";
+const schoolScore=p=>(p.nSchools?6:0)+(p.hotSchools?4:0);
+function scoreUC(p){
+  const w=walkM(p), disc=p.benchPsf&&p.psfNow?1-p.psfNow/p.benchPsf:null, pr=profitScore(p);
+  const s={
+    pro:pr.v,
+    liq:(15*clamp((p.soldPct??0)/0.9)+10*((p.soldPct??0)>=0.9?1:clamp(p.units?p.sales12/(p.units*0.25):p.sales12/100)))*clamp((p.units||p.sold||0)/300,0.2,1),
+    mrt:20*clamp((1200-w)/800), am:amenScore(p), sch:schoolScore(p)
+  };
+  const flags=[];
+  if(p.soldPct!=null&&p.soldPct<0.5)flags.push(["Only "+pct(p.soldPct,0)+" sold",1]);
+  if((p.units||p.sold||0)<200)flags.push(["Small project: "+(p.units||p.sold)+" units",1]);
+  if(pr.m.length&&pr.m.filter(r=>r.ret.net>0).length/pr.m.length<0.5)flags.push(["Most sub-sale sellers lost money",1]);
+  if(p.premium!=null&&p.premium>0.45)flags.push([pct(p.premium,0)+" above nearby resale",1]);
+  if(p.pipeUnits>=3000)flags.push([p.pipeUnits.toLocaleString()+" other new units within 2 km",1]);
+  if(p.upRatio!=null&&p.upRatio>3.2)flags.push(["Out of reach for most HDB upgraders",1]);
+  if(p.soldPct!=null&&p.soldPct>=0.9)flags.push([pct(p.soldPct,0)+" sold",0]);
+  const mt=(byProj[p.id]||[]).filter(r=>r.ret);
+  if(mt.length>=3){const wn=mt.filter(r=>r.ret.net>0).length;flags.push([`${wn} of ${mt.length} sub-sale sellers in profit`,wn/mt.length<0.5?1:0])}
+  if(p.premium!=null&&p.premium<=0.2)flags.push(["Close to nearby resale prices",0]);
+  if(w<=400)flags.push([mins(w)+" min walk to MRT",0]);
+  if(p.mall&&p.mall[1]<=500)flags.push(["Mall within 500 m",0]);
+  if(p.hotSchools)flags.push([p.hotSchools+" popular school"+(p.hotSchools>1?"s":"")+" within 1 km",0]);
+  if(p.upRatio!=null&&p.upRatio<=2.2)flags.push(["Affordable for nearby HDB upgraders",0]);
+  if(p.fut&&p.fut[2]<=800)flags.push(["New MRT: "+p.fut[0],0]);
+  const total=finish(s,pr,flags);
+  return {s,total,disc,flags,proWhy:pr.why};
+}
+function score(p){
+  if(p.uc)return scoreUC(p);
+  const disc=p.benchPsf&&p.psfNow?1-p.psfNow/p.benchPsf:null, w=walkM(p), pr=profitScore(p);
+  const s={
+    pro:pr.v,
+    liq:12.5*clamp(p.resale12/40)+12.5*(p.units?clamp(p.resale12/p.units/0.05):clamp(p.resale12/40)),
+    mrt:20*clamp((1200-w)/800), am:amenScore(p), sch:schoolScore(p)
+  };
+  const flags=[];
+  if(p.resale12===0)flags.push(["No resale in the last 12 months",1]);
+  {const mm=pr.m.filter(r=>!r.buy.est);if(mm.length>=3&&mm.filter(r=>r.ret.net>0).length/mm.length<0.5)flags.push(["Most matched sellers lost money",1]);}
+  if(pr.m.length<3&&pr.est!=null&&pr.est<0)flags.push(["Estimated loss after costs over 5 yrs",1]);
+  if(p.units&&p.units<200)flags.push(["Small project: "+p.units+" units",1]);
+  if(!p.units&&p.resaleAll<25)flags.push(["Likely under 200 units",1]);
+  if(p.cagr!=null&&p.cagr<0)flags.push(["3BR+ psf has fallen",1]);
+  if(disc!=null&&disc<0.10)flags.push(["Within 10% of new-launch psf",1]);
+  if(p.upRatio!=null&&p.upRatio>3.2)flags.push(["Out of reach for most HDB upgraders",1]);
+  if(p.pipeUnits>=3000)flags.push([p.pipeUnits.toLocaleString()+" new units coming within 2 km",1]);
+  if(p.yield!=null&&p.yield<0.025)flags.push(["Low rental yield",1]);
+  if(!p.fh&&p.topsrc==="approx")flags.push(["Completion year approximate",1]);
+  if(p.old)flags.push(["Leasehold over 15 years old",1]);
+  if(p.resale12>=30)flags.push(["Very liquid",0]);
+  if(p.cagr!=null&&p.cagr>=0.06)flags.push(["Strong price growth",0]);
+  if(w<=400)flags.push([mins(w)+" min walk to MRT",0]);
+  if(p.mall&&p.mall[1]<=500)flags.push(["Mall within 500 m",0]);
+  if(p.hotSchools)flags.push([p.hotSchools+" popular school"+(p.hotSchools>1?"s":"")+" within 1 km",0]);
+  if(p.yield!=null&&p.yield>=0.035)flags.push(["Yield "+pct(p.yield),0]);
+  if(p.upRatio!=null&&p.upRatio<=2.2)flags.push(["Affordable for nearby HDB upgraders",0]);
+  if(p.fut&&p.fut[2]<=800)flags.push(["New MRT: "+p.fut[0],0]);
+  const total=finish(s,pr,flags);
+  return {s,total,disc,flags,proWhy:pr.why};
+}
+const MAXP={pro:30,liq:25,mrt:20,am:15,sch:10};
+const WEIGHTS={yours:{pro:30,liq:25,mrt:20,am:15,sch:10},tested:{pro:25,liq:30,mrt:10,am:10,sch:25}};
+let WKEY="yours"; try{WKEY=localStorage.getItem("wcs-weights")||"yours"}catch(e){}
+const wv=(s,k)=>s[k]*WEIGHTS[WKEY][k]/MAXP[k];
+function finish(s,pr,flags){
+  const raw=Math.round(Object.keys(MAXP).reduce((a,k)=>a+wv(s,k),0)), loss=pr.nm>=5&&s.pro<6;
+  if(loss&&raw>54)flags.unshift(["Capped at Avoid: sellers lost money",1]);
+  return loss?Math.min(raw,54):raw;
+}
+const verdict=t=>t>=75?["Winning","win"]:t>=55?["Watchlist","watch"]:["Avoid","avoid"];
+
+function filtered(){
+  if(VIEW==="sl")return D.projects.filter(p=>SL.has(p.name)).sort((a,b)=>b.sc.total-a.sc.total);
+  const reg=$("region").value, mx=+$("mrt").value, min=+$("minScore").value;
+  const stage=$("stage").value, incOld=$("old").checked, big=$("big").checked, sch=$("school").checked, hot=$("hot").checked, ec=$("ec").checked, ten=$("tenure").value;
+  const rows=D.projects.filter(p=>(stage==="all"||(stage==="uc")===!!p.uc)&&(incOld||!p.old)&&(!reg||p.seg===reg)&&(!big||(p.uc?(p.units||p.sold)>=200:p.units?p.units>=200:p.resaleAll>=25))&&(mx>=2000||walkM(p)<=mx)&&(!sch||p.nSchools>0)&&(!hot||p.hotSchools>0)&&(ec||p.type!=="EC")&&
+    (!ten||(ten==="fh")===!!p.fh)&&qMatch(p)&&qfPass(p)&&p.sc.total>=min);
+  const f={score:p=>-p.sc.total,profit:p=>-p.sc.s.pro,mall:p=>p.mall?p.mall[1]:1e9,resale12:p=>-(p.uc?p.sales12:p.resale12),cagr:p=>-(p.cagr??-9),yield:p=>-(p.yield??-9),up:p=>p.upRatio??99,disc:p=>-(p.sc.disc??-9),psfAsc:p=>p.psfNow??1e9,walk:p=>walkM(p)}[$("sort").value];
+  return rows.sort((a,b)=>f(a)-f(b));
+}
+
+function renderList(){
+  $("mrtO").textContent=+$("mrt").value>=2000?"Any":(+$("mrt").value).toLocaleString()+" m";
+  $("minO").textContent=$("minScore").value;
+  const rows=filtered(), win=rows.filter(p=>p.sc.total>=75).length;
+  $("counts").textContent=`${rows.length} projects · ${win} winning`;
+  const met=(lab,val,c="")=>`<div class="m"><span class="ml">${lab}</span><span class="mv ${val==null?"na":c}">${val==null?"n/a":val}</span></div>`;
+  $("list").classList.toggle("empty",!rows.length);
+  $("list").innerHTML=rows.slice(0,shown).map((p,i)=>{
+    const [v,c]=verdict(p.sc.total);
+    const mets=met("3BR+ psf",p.psfNow?"$"+p.psfNow.toLocaleString():null)+(p.uc
+      ?met("Units sold",p.soldPct!=null?pct(p.soldPct,0):null)+met("Vs resale",p.premium!=null?spct(p.premium):null,p.premium!=null&&p.premium>0.15?"neg":"")
+      :met("Growth / yr",p.cagr!=null?pct(p.cagr):null,p.cagr!=null&&p.cagr<0?"neg":"")+met("Resales / yr",p.resale12!=null?String(p.resale12):null))
+      +met("Yield",p.yield!=null?pct(p.yield):null)+met("vs 5-rm HDB",p.upRatio!=null?p.upRatio+"×":null);
+    return `<article class="card${openId===p.id?" open":""}" id="p${p.id}"><button type="button" class="star" data-star="${esc(p.name)}" aria-pressed="${SL.has(p.name)}" aria-label="${SL.has(p.name)?"Remove from":"Add to"} shortlist">${SL.has(p.name)?"★":"☆"}</button>
+      <button class="row" data-id="${p.id}" aria-expanded="${openId===p.id}">
+        <span class="rank notr" aria-hidden="true">${i+1}</span>
+        <div class="who"><div class="name">${esc(p.name)}</div>
+          <div class="meta">D${p.district} ${p.seg} · ${p.fh?"Freehold":p.type==="EC"?"EC":"99-yr"} · ${p.uc?(p.top<=Math.floor(D.asOf/12)?"Recently completed, TOP ~"+p.top:"Under construction, TOP ~"+p.top):p.top?"TOP "+yr(p):"age unknown"}${p.units?" · "+p.units.toLocaleString()+" units":""} · ${esc(p.walkMrt||p.mrt)} ${mins(walkM(p))} min walk</div>
+          ${QF.type==="st"?`<div class="meta hlm">${stDist(p).toLocaleString()} m to ${esc(QF.name)}</div>`:""}</div>
+        <div class="mets">${mets}</div>
+        <div class="score ${c}"><span class="num">${p.sc.total}</span><span class="vd">${v}</span><span class="track" aria-hidden="true"><i style="width:${p.sc.total}%"></i></span></div>
+      </button>${openId===p.id?detail(p):""}</article>`}).join("")||(VIEW==="sl"?`<p class="meta">Your shortlist is empty. Tap ☆ on any project to add it here and compare side by side.</p>`:`<p class="meta">Nothing matches. Try a longer walk, clear a quick filter, or turn off the school filters.</p>`);
+  $("more").hidden=rows.length<=shown;
+  tr($("list")); tr($("more")); tr($("counts"));
+}
+
+/* ---------- fair price ---------- */
+function fairPrice(p,sqft,floor){
+  const tx=(byProj[p.id]||[]).filter(r=>r.m>-24);
+  let comps=tx.filter(r=>Math.abs(r.sqft-sqft)/sqft<=0.2);
+  if(comps.length<4)comps=tx;
+  if(comps.length<2)return null;
+  const fm=comps.map(r=>floorMid(r.floor)), ps=comps.map(r=>r.psf);
+  const mf=fm.reduce((a,b)=>a+b,0)/fm.length, mp=ps.reduce((a,b)=>a+b,0)/ps.length;
+  let num=0,den=0; fm.forEach((f,i)=>{num+=(f-mf)*(ps[i]-mp);den+=(f-mf)**2});
+  let slope=den>0&&comps.length>=6?num/den:0; slope=clamp(slope,0,mp*0.015);
+  const adj=comps.map((r,i)=>r.psf+slope*(floor-fm[i]));
+  return {n:comps.length,lo:pctile(adj,.25),mid:pctile(adj,.5),hi:pctile(adj,.75),slope};
+}
+function calcBlock(p){
+  const c=calc[p.id]||(calc[p.id]={sqft:1100,floor:10,ask:"",hold:5});
+  const f=fairPrice(p,+c.sqft,+c.floor);
+  const ask=+c.ask||(f?Math.round(f.mid*c.sqft/1000)*1000:0);
+  let out="";
+  if(f){
+    const lo=f.lo*c.sqft, hi=f.hi*c.sqft;
+    const v=!+c.ask?"":ask<lo?`<span class="pill win">Below market</span>`:ask>hi?`<span class="pill avoid">Above market</span>`:`<span class="pill watch">Within market</span>`;
+    out+=`<div class="calc-out"><div><span class="lab">Fair value</span><b>${money(lo)} – ${money(hi)}</b><span class="sub">$${Math.round(f.lo).toLocaleString()}–$${Math.round(f.hi).toLocaleString()} psf · ${f.n} sales, last 24 months${f.slope?` · +$${Math.round(f.slope)} psf per floor`:""}</span></div>${v?`<div>${v}</div>`:""}</div>`;
+  }else out+=`<p class="meta">Too few sales in the last 24 months to value this unit.</p>`;
+  if(ask){
+    const bc=buyCosts(ask), loan=ask*S.ltv, r=S.rate/12, n=S.tenor*12, pm=r?loan*r/(1-Math.pow(1+r,-n)):loan/n;
+    const cash=ask-loan+bc.duties+bc.legal+bc.agent;
+    const rentRow=p.rent[String(bedsOf(+c.sqft))], rent=rentRow?rentRow[0]:null;
+    const H=+c.hold, ssd=ssdRate(H), capital=(ask+bc.duties)*S.rate*H;
+    const need=ask+bc.duties+bc.legal+bc.agent+capital+S.legal, be=need/(1-S.agentS-(S.duty?ssd:0));
+    const g=Math.pow(be/ask,1/H)-1;
+    out+=`<dl class="facts small">
+      <div><dt>Stamp duty</dt><dd>${S.duty?`BSD ${dollars(bc.bsd)}${bc.absd?` + ABSD ${dollars(bc.absd)}`:""}`:"Not included"}</dd></div>
+      <div><dt>Cash up front</dt><dd>${dollars(cash)}</dd><dd class="sub">${Math.round((1-S.ltv)*100)}% down + duties + fees</dd></div>
+      <div><dt>Monthly mortgage</dt><dd>${dollars(pm)}</dd><dd class="sub">${money(loan)} over ${S.tenor} yrs at ${(S.rate*100).toFixed(1)}%</dd></div>
+      <div><dt>Market rent (${bedsOf(+c.sqft)}BR)</dt><dd>${rent?dollars(rent)+"/mo":"n/a"}</dd><dd class="sub">${rent?pct(rent*12/ask)+" gross yield":"no recent contracts"}</dd></div>
+      <div><dt>Break-even sale in ${H} yrs</dt><dd>${money(be)}</dd><dd class="sub">needs ${pct(g)} a year${S.duty&&ssd?` · includes ${Math.round(ssd*100)}% SSD`:""}</dd></div>
+    </dl>`;
+  }
+  return `<div class="calc" data-pid="${p.id}"><h3>Fair-price check</h3>
+    <div class="calc-in">
+      <div class="f"><label for="cs${p.id}">Size (sq ft)</label><input id="cs${p.id}" data-k="sqft" type="number" value="${c.sqft}"></div>
+      <div class="f"><label for="cf${p.id}">Floor</label><input id="cf${p.id}" data-k="floor" type="number" value="${c.floor}"></div>
+      <div class="f"><label for="ca${p.id}">Asking price ($)</label><input id="ca${p.id}" data-k="ask" type="number" step="10000" placeholder="e.g. 2100000" value="${c.ask}"></div>
+      <div class="f"><label for="ch${p.id}">Plan to hold (yrs)</label><input id="ch${p.id}" data-k="hold" type="number" min="1" value="${c.hold}"></div>
+    </div><div class="calc-res">${out}</div></div>`;
+}
+
+/* ---------- detail ---------- */
+let DEVSTATS={};
+function buildDevStats(){
+  DEVSTATS={};
+  for(const p of D.projects){
+    for(const k of p.devKeys||[]){
+      const d=DEVSTATS[k]??={projects:0,sales:0,wins:0,anns:[]};
+      d.projects++;
+      for(const r of byProj[p.id]||[]) if(r.ret&&!r.buy.est){d.sales++;if(r.ret.net>0)d.wins++;d.anns.push(r.ret.ann)}
+    }
+  }
+}
+function devRecord(p){
+  const ks=p.devKeys||[]; if(!ks.length)return null;
+  let pr=0,s=0,w=0,a=[];for(const k of ks){const d=DEVSTATS[k];if(!d)continue;pr=Math.max(pr,d.projects);s+=d.sales;w+=d.wins;a.push(...d.anns)}
+  if(s<20)return {label:"Too few resales to judge",cls:"",line:`${pr} project${pr>1?"s":""} in this tracker`};
+  a.sort((x,y)=>x-y);const med=a[Math.floor(a.length/2)],win=w/s;
+  const [label,c]=win>=0.85&&med>=0.03?["Strong track record","pos"]:win<0.6||med<0?["Weak track record","neg"]:["Mixed track record",""];
+  return {label,cls:c,line:`${pr} project${pr>1?"s":""} in this tracker · ${Math.round(win*100)}% of ${s.toLocaleString()} traced sellers in profit · median ${pct(med)} a year`};
+}
+function sizeRange(p){const a=(byProj[p.id]||[]).map(r=>r.sqft);if(!a.length)return null;return [Math.min(...a),Math.max(...a)]}
+function projFacts(p,timing){
+  const dr=devRecord(p), sz=sizeRange(p);
+  return `<div><dt>Address</dt><dd>${esc(p.street)}, D${p.district}</dd><dd class="sub">${esc(DIST[p.district]||"")} · ${p.seg}</dd></div>
+      <div><dt>Tenure</dt><dd>${esc(p.tenure)}</dd></div>
+      ${timing}
+      <div><dt>Developer</dt><dd>${esc(p.developer||"Not listed")}</dd></div>
+      <div><dt>Developer quality</dt>${dr?`<dd class="${dr.cls}">${dr.label}</dd><dd class="sub">${dr.line}</dd>`:`<dd>Not rated</dd>`}</div>
+      <div><dt>Blocks</dt><dd>${p.blocks?p.blocks:"Not checked"}</dd></div>
+      <div><dt>Total units</dt><dd>${p.units?p.units.toLocaleString():"Not checked"}</dd>${p.siteSqft?`<dd class="sub">${Math.round(p.siteSqft).toLocaleString()} sq ft site</dd>`:""}</div>
+      <div><dt>3BR+ unit sizes traded</dt><dd>${sz?sz[0].toLocaleString()+"–"+sz[1].toLocaleString()+" sq ft":"n/a"}</dd></div>
+      <div><dt>Property type</dt><dd>${p.type==="EC"?"Executive condominium":"Condominium"}</dd></div>`;
+}
+const OPEN=(typeof matchMedia!=="undefined"&&matchMedia("(min-width: 721px)").matches)?" open":"";
+function locFacts(p,w){
+  return `<div><dt>Nearest MRT</dt><dd>${esc(p.walkMrt||p.mrt)} · ${w.toLocaleString()} m walk (~${mins(w)} min)</dd>${p.walkM?"":`<dd class="sub">Estimated from straight-line distance</dd>`}</div>
+      <div><dt>New MRT nearby</dt><dd>${p.fut?`${esc(p.fut[0])}, ${p.fut[2]} m · ${esc(p.fut[1])}`:"None within 1 km"}</dd></div>
+      <div><dt>Nearest mall</dt><dd>${p.mall?esc(p.mall[0])+" · "+p.mall[1].toLocaleString()+" m":"n/a"}</dd></div>
+      <div><dt>Supermarkets within 500 m</dt><dd>${p.supN??0}</dd><dd class="sub">${p.supM!=null?"Nearest "+p.supM.toLocaleString()+" m":""}</dd></div>
+      <div><dt>Nearest hawker centre</dt><dd>${p.hawk?esc(p.hawk)+" · "+p.hawkM.toLocaleString()+" m":"n/a"}</dd></div>
+      <div><dt>Primary schools ≤1 km</dt><dd>${p.schools.length?p.schools.map(s=>`${esc(s[0])} ${s[1]} m${s[2]?` <span class="tag">${s[2]>=2?"very popular":"popular"}</span>`:""}`).join("<br>"):"None"}</dd></div>`;
+}
+/* fact sheet split into tabs so one open project is a screen, not a scroll */
+let detailTab={};
+const DTABS=[["ov","Summary"],["px","Prices"],["tx","Sales and returns"],["pj","Project and location"]];
+function sheet(p,P){
+  const cur=detailTab[p.id]||"ov";
+  return `<div class="detail">
+    <div class="dtabs" role="tablist" aria-label="Fact sheet">${DTABS.map(([k,l])=>`<button type="button" role="tab" id="dt${k}${p.id}" data-dt="${k}" data-pid="${p.id}" aria-selected="${k===cur}" tabindex="${k===cur?0:-1}" aria-controls="dp${k}${p.id}">${l}</button>`).join("")}</div>
+    ${DTABS.map(([k])=>`<div class="dpanel" role="tabpanel" id="dp${k}${p.id}" aria-labelledby="dt${k}${p.id}"${k===cur?"":" hidden"}>${P[k]}</div>`).join("")}
+  </div>`;
+}
+function detail(p){
+  if(p.uc)return detailUC(p);
+  const sc=p.sc, tx=byProj[p.id]||[], now=D.asOf, w=walkM(p);
+  const bar=(lab,k,why)=>{const W=WEIGHTS[WKEY][k],val=wv(sc.s,k);return `<div class="p"><div class="lab">${lab}<b>${val.toFixed(0)}/${W}</b></div><div class="bar"><i class="b${Object.keys(MAXP).indexOf(k)+1}" style="width:${W?100*val/W:0}%"></i></div><div class="why">${why}</div></div>`};
+  const types=["3BR","4BR","5BR+"].filter(t=>tx.some(r=>utype(r.sqft)===t));
+  const floors=[...new Set(tx.map(r=>r.floor))].filter(f=>f&&f!=="-").sort((a,b)=>floorMid(b)-floorMid(a));
+  const grid=floors.map(f=>`<tr><td><b>${f}</b></td>${types.map(t=>{
+      const c=tx.filter(r=>r.floor===f&&utype(r.sqft)===t).sort((a,b)=>b.m-a.m)[0];
+      return c?`<td class="c"><b>$${c.psf.toLocaleString()}</b><span>${money(c.price)} · ${c.sqft.toLocaleString()} sf</span><span>${mlabel(now+c.m)} · ${SALE[c.sale]}</span></td>`:`<td class="c"><span>—</span></td>`}).join("")}</tr>`).join("");
+  const med12=t=>{const a=tx.filter(r=>utype(r.sqft)===t&&r.m>-12).map(r=>r.psf).sort((x,y)=>x-y);return a.length?`$${a[Math.floor(a.length/2)].toLocaleString()} (${a.length})`:"no deals"};
+  const real=tx.filter(r=>r.ret&&!r.buy.est), matched=real.length>=3?real:tx.filter(r=>r.ret), wins=matched.filter(r=>r.ret.net>0).length;
+  const anns=matched.map(r=>r.ret.ann).sort((a,b)=>a-b), medAnn=anns.length?anns[Math.floor(anns.length/2)]:null;
+  const tf=typeFilter[p.id]||"All", n=listN[p.id]||10;
+  const all=tx.filter(r=>tf==="All"||utype(r.sqft)===tf).sort((a,b)=>b.m-a.m||b.psf-a.psf), list=all.slice(0,n);
+  const rents=Object.entries(p.rent).filter(([b])=>+b>=3).map(([b,[r,c]])=>`${b}BR ${dollars(r)} (${c})`).join(" · ")||"No recent 3BR+ contracts";
+  const liqWhy=p.resale12+" resales in 12 mths"+(p.units?", "+pct(p.resale12/p.units)+" of units":"");
+  const loc=locFacts(p,w);
+  return sheet(p,{
+    ov:`<div class="pillars">
+      ${bar("Profit","pro",sc.proWhy)}
+      ${bar("Liquidity","liq",liqWhy)}
+      ${bar("Near MRT","mrt",w+" m walk")}
+      ${bar("Shopping & amenities","am",amenWhy(p))}
+      ${bar("Primary schools","sch",p.hotSchools?"popular school ≤1 km":p.nSchools?"school ≤1 km":"none ≤1 km")}
+    </div>
+    <div class="flags">${sc.flags.map(([t,r])=>`<span class="flag ${r?"red":""}">${esc(t)}</span>`).join("")}</div>
+    <div class="keys">
+      <div><span>Sellers in profit</span><b class="${matched.length?(wins/matched.length>=0.8?"pos":wins/matched.length<0.5?"neg":""):""}">${matched.length?wins+" of "+matched.length:"n/a"}</b><small>${real.length>=3?"matched resales":"incl. launch estimates"} · ${covText(p)}</small></div>
+      <div><span>Median net ROI a year</span><b class="${medAnn==null?"":cls(medAnn)}">${medAnn==null?"n/a":(medAnn*100).toFixed(1)+"%"}</b><small>after costs</small></div>
+      <div><span>3BR+ psf</span><b>${p.psfNow?"$"+p.psfNow.toLocaleString():"n/a"}</b><small>${p.psfThen?"5 yrs ago $"+p.psfThen.toLocaleString():""}</small></div>
+      <div><span>Rental yield</span><b>${p.yield!=null?pct(p.yield):"n/a"}</b><small>${p.rent["3"]?"3BR "+dollars(p.rent["3"][0])+"/mo":""}</small></div>
+    </div>
+    <h3>Prices and market</h3>
+    <dl class="facts cols">
+      <div><dt>3BR+ psf now / 5 yrs ago</dt><dd>${p.psfNow?"$"+p.psfNow.toLocaleString():"n/a"} / ${p.psfThen?"$"+p.psfThen.toLocaleString():"n/a"}</dd><dd class="sub">${p.cagr!=null?pct(p.cagr)+" a year":""}</dd></div>
+      <div><dt>Typical 3BR price</dt><dd>${p.q3?money(p.q3):"n/a"}</dd><dd class="sub">median, last 12 months</dd></div>
+      <div><dt>Median rent, last 12 months</dt><dd>${rents}</dd><dd class="sub">${p.yield!=null?pct(p.yield)+" gross yield on a 3BR":""}</dd></div>
+      <div><dt>Next buyer</dt><dd>${p.upRatio!=null?`3BR ${money(p.q3)} = ${p.upRatio}× a nearby 5-room HDB (${money(p.hdb5)})`:"Too few HDB sales within 1.5 km"}</dd></div>
+      <div><dt>New launches within 2 km</dt><dd>${p.benchPsf?"$"+p.benchPsf.toLocaleString()+" psf median":"Too few to compare"}</dd><dd class="sub">${sc.disc!=null?(sc.disc>=0?Math.round(sc.disc*100)+"% cheaper than new":Math.round(-sc.disc*100)+"% dearer than new"):""}</dd></div>
+      <div><dt>Upcoming supply within 2 km</dt><dd>${p.pipeUnits?p.pipeUnits.toLocaleString()+" units in "+p.pipeN+" project"+(p.pipeN>1?"s":""):"None in URA pipeline"}</dd></div>
+    </dl>`,
+    px:`${calcBlock(p)}
+    <div class="blk"><h3>Latest transacted price by floor and unit type</h3>
+      <div class="meta">Median psf, last 12 months: ${types.map(t=>t+" "+med12(t)).join(" · ")}</div>
+      <div class="tw"><table class="fgrid"><tr><th>Floor</th>${types.map(t=>`<th>${t}</th>`).join("")}</tr>${grid}</table></div></div>`,
+    pj:`<div class="two"><div class="blk"><h3>Project</h3><dl class="facts">${projFacts(p,`<div><dt>Completion</dt><dd>${p.top?yr(p)+({verified:" (checked)",lease:" (from lease)",launch:" (from launch)",approx:" (approximate)"}[p.topsrc]||""):"Unknown"}</dd></div>`)}</dl></div>
+      <div class="blk"><h3>Location</h3><dl class="facts">${loc}</dl></div></div>`,
+    tx:`<div class="blk"><h3>3BR+ transactions and sellers' returns</h3>
+      <div class="seg" role="group" aria-label="Unit type">${["All",...types].map(t=>`<button data-tf="${t}" data-pid="${p.id}" aria-pressed="${t===tf}">${t}</button>`).join("")}</div>
+      <div class="tw"><table class="txn"><tr class="grp"><th colspan="7">This sale</th><th colspan="7">Seller's purchase and return</th></tr><tr><th>Month</th><th>Type</th><th>Floor</th><th>Size</th><th>Sold</th><th>Psf</th><th>Sale</th><th>Bought (est.)</th><th>Held</th><th>Gross gain</th><th>Costs</th><th>Net profit</th><th>ROI</th><th>ROI/yr</th></tr>
+      ${list.map(r=>{const t=r.ret;return `<tr><td>${mlabel(now+r.m)}</td><td>${utype(r.sqft)}</td><td>${r.floor}</td><td>${r.sqft.toLocaleString()} sf</td><td>${money(r.price)}</td><td><b>$${r.psf.toLocaleString()}</b></td><td>${SALE[r.sale]}</td>${t?`<td${r.buy.est?' class="estc"':""}>${r.buy.est?"~":""}${money(r.buy.price)} · ${r.buy.est?Math.floor((now+r.buy.m)/12)+" launch (est.)":mlabel(now+r.buy.m)}</td><td>${t.yrs.toFixed(1)} yrs</td><td class="${cls(t.gross)}">${signed(t.gross)}</td><td>${money(t.costs)}</td><td class="${cls(t.net)}"><b>${signed(t.net)}</b></td><td class="${cls(t.roi)}">${pct(t.roi)}</td><td class="${cls(t.ann)}">${pct(t.ann)}</td>`:`<td colspan="7" class="muted">${r.sale===1?"Developer sale":"Bought before "+mlabel(D.histStart)+", price unknown"}</td>`}</tr>`}).join("")}</table></div>
+      <div class="meta">Showing ${list.length} of ${all.length}. Sellers' costs: buyer's stamp duty at the rates when they bought (no ABSD), ${(S.rate*100).toFixed(1)}% a year cost of capital, ${dollars(S.legal)} legal fees each side, ${(S.agentB*100).toFixed(1)}% / ${(S.agentS*100).toFixed(1)}% agent fees, and seller's stamp duty where the hold was short. The purchase is the earliest unclaimed sale of the same size and floor band at least 3 years before, from caveats since ${mlabel(D.histStart)}, so it may be a neighbouring unit. Rows marked ~ assume the seller bought at launch, priced from the project's ${Math.floor(D.histStart/12)} prices backdated with URA's price index.</div>
+      ${all.length>n?`<button class="more" data-more="${p.id}">Show 10 more</button>`:""}</div>`});
+}
+
+/* ---------- events ---------- */
+function showTab(b){
+  const pid=+b.dataset.pid, k=b.dataset.dt; detailTab[pid]=k;
+  const box=b.closest(".detail");
+  box.querySelectorAll("[data-dt]").forEach(x=>{const on=x===b;x.setAttribute("aria-selected",String(on));x.tabIndex=on?0:-1});
+  box.querySelectorAll(".dpanel").forEach(x=>{x.hidden=x.id!=="dp"+k+pid});
+}
+$("list").addEventListener("keydown",e=>{
+  const b=e.target.closest("[data-dt]"); if(!b||!["ArrowLeft","ArrowRight"].includes(e.key))return;
+  const all=[...b.parentElement.children], i=all.indexOf(b), n=all[(i+(e.key==="ArrowRight"?1:all.length-1))%all.length];
+  e.preventDefault(); showTab(n); n.focus();
+});
+$("list").addEventListener("click",e=>{
+  const dt=e.target.closest("[data-dt]");
+  if(dt){showTab(dt);return}
+  const tb=e.target.closest("[data-tf]");
+  if(tb){typeFilter[tb.dataset.pid]=tb.dataset.tf;listN[tb.dataset.pid]=10;renderList();return}
+  const mb=e.target.closest("[data-more]");
+  if(mb){listN[mb.dataset.more]=(listN[mb.dataset.more]||10)+10;renderList();return}
+  const row=e.target.closest(".row"); if(!row)return;
+  const id=+row.dataset.id; openId=openId===id?null:id; renderList();
+  if(openId!=null)document.getElementById("p"+id).scrollIntoView({block:"start",behavior:"smooth"});
+});
+$("list").addEventListener("change",e=>{
+  const box=e.target.closest(".calc"); if(!box||!e.target.dataset.k)return;
+  const pid=+box.dataset.pid; calc[pid][e.target.dataset.k]=e.target.value;
+  const p=D.projects.find(x=>x.id===pid);
+  box.querySelector(".calc-res").innerHTML=calcBlock(p).split('<div class="calc-res">')[1].replace(/<\/div><\/div>$/,"");
+  tr(box);
+});
+["stage","mrt","minScore","region","tenure","sort","big","school","hot","ec","old"].forEach(id=>$(id).addEventListener("input",()=>{shown=30;renderList()}));
+$("q").addEventListener("input",()=>{QF=parseQ($("q").value);qHint();shown=30;renderList()});
+$("weights").addEventListener("change",()=>{WKEY=$("weights").value;try{localStorage.setItem("wcs-weights",WKEY)}catch(e){}rescore();renderList();renderBT()});
+$("ftoggle").addEventListener("click",()=>{const f=$("filters"),c=f.classList.toggle("collapsed");$("ftoggle").setAttribute("aria-expanded",String(!c))});
+function renderBT(){
+  const B=D.backtest, el=$("bt"); if(!B){$("btpanel").hidden=true;return}
+  const o=B.presets[WKEY], other=B.presets[WKEY==="yours"?"tested":"yours"], mx=Math.max(...o.quint.map(q=>q.cagr),0.001);
+  const row=q=>`<tr><td>${q.label}</td><td>${q.lo}–${q.hi}</td><td>${q.n}</td><td><span class="hb"><i style="width:${Math.max(0,100*q.cagr/mx)}%"></i></span>${pct(q.cagr)}</td><td class="${cls(q.net)}">${spct(q.net,1)}</td><td>${Math.round(q.win*100)}%</td></tr>`;
+  const pc=B.presets.yours.corr, nm={pro:"Profit",liq:"Liquidity",mrt:"Near MRT",am:"Shopping & amenities",sch:"Primary schools"};
+  el.innerHTML=`<p>Each of ${B.n} completed projects was scored as at ${mlabel(B.t0)} using only transactions known then, then compared with what its 3BR+ resale prices did over the next five years to ${mlabel(B.t1)}. The private home price index rose ${pct(B.market)} a year over the same period.</p>
+    <p><b>${WKEY==="yours"?"My priorities":"Backtested weights"}:</b> rank correlation between score and later growth ${o.corr.score.toFixed(2)} (0 means no link, 1 a perfect one), compared with ${other.corr.score.toFixed(2)} for the ${WKEY==="yours"?"backtested weights":"my priorities"} setting.</p>
+    <div class="tw"><table><tr><th>Projects by 2021 score</th><th>Score</th><th>Projects</th><th>Price growth a year</th><th>Net return, 5 yrs</th><th>In profit</th></tr>${o.quint.map(row).join("")}</table></div>
+    <p>How each pillar related to later growth: ${Object.keys(nm).map(k=>`${nm[k]} ${pc[k]>=0?"+":"−"}${Math.abs(pc[k]).toFixed(2)}`).join(" · ")}. Projects near MRT and malls were already priced higher in 2021, so they grew a little less; schools and liquidity pointed to stronger growth.</p>
+    <p class="meta">Net return assumes buying a 3BR at the 2021 median price and selling at the 2026 median, after first-property costs. Location, amenity and school inputs use today's values. The backtested weights were chosen using this same period, so their result is optimistic. 2021–2026 was a rising market, so most projects made money either way.</p>`;
+  tr(el);
+}
+SETTINGS.forEach(id=>$(id).addEventListener("change",()=>{readSettings();rescore();renderList()}));
+$("more").addEventListener("click",()=>{shown+=30;renderList()});
+$("showall").addEventListener("click",()=>{
+  $("stage").value="all";$("old").checked=true;$("big").checked=false;$("school").checked=false;$("hot").checked=false;$("ec").checked=true;
+  $("mrt").value=2000;$("minScore").value=0;$("region").value="";$("tenure").value="";$("q").value="";QF={type:"none"};qHint();shown=30;renderList();
+});
+$("resetf").addEventListener("click",()=>{
+  $("stage").value="done";$("old").checked=false;$("big").checked=true;$("school").checked=true;$("hot").checked=false;$("ec").checked=true;
+  $("mrt").value=900;$("minScore").value=0;$("region").value="";$("tenure").value="";shown=30;renderList();
+});
+
+function rescore(){Object.values(byProj).forEach(matchPurchases);buildDevStats();D.projects.forEach(p=>{p.sc=score(p)})}
+try{
+  D=JSON.parse(document.getElementById("data").textContent);
+  D.tx.forEach(([pid,m,sqft,floor,price,psf,sale,bm,bp,est])=>{(byProj[pid]??=[]).push({m,sqft,floor,price,psf,sale,bm,bp,est})});
+  readSettings(); rescore();
+  $("asof").textContent="Singapore private condos · URA caveats to "+mlabel(D.asOf);
+  $("weights").value=WKEY; buildList(); renderList(); renderBT(); tr(document.body);
+  $("lang").addEventListener("click",()=>{LANG=LANG==="zh"?"en":"zh";try{localStorage.setItem("wcs-lang",LANG)}catch(e){}tr(document.body)});
+}catch(err){$("list").innerHTML=`<p class="meta">The data couldn't be read. Reload the page to try again.</p>`}
+
+function detailUC(p){
+  const sc=p.sc, tx=byProj[p.id]||[], now=D.asOf, w=walkM(p);
+  const bar=(lab,k,why)=>{const W=WEIGHTS[WKEY][k],val=wv(sc.s,k);return `<div class="p"><div class="lab">${lab}<b>${val.toFixed(0)}/${W}</b></div><div class="bar"><i class="b${Object.keys(MAXP).indexOf(k)+1}" style="width:${W?100*val/W:0}%"></i></div><div class="why">${why}</div></div>`};
+  const types=["3BR","4BR","5BR+"].filter(t=>tx.some(r=>utype(r.sqft)===t));
+  const floors=[...new Set(tx.map(r=>r.floor))].filter(f=>f&&f!=="-").sort((a,b)=>floorMid(b)-floorMid(a));
+  const grid=floors.map(f=>`<tr><td><b>${f}</b></td>${types.map(t=>{
+      const c=tx.filter(r=>r.floor===f&&utype(r.sqft)===t).sort((a,b)=>b.m-a.m)[0];
+      return c?`<td class="c"><b>$${c.psf.toLocaleString()}</b><span>${money(c.price)} · ${c.sqft.toLocaleString()} sf</span><span>${mlabel(now+c.m)} · ${SALE[c.sale]}</span></td>`:`<td class="c"><span>—</span></td>`}).join("")}</tr>`).join("");
+  const tf=typeFilter[p.id]||"All", n=listN[p.id]||10;
+  const all=tx.filter(r=>tf==="All"||(tf==="Sub-sales"?r.sale===2:utype(r.sqft)===tf)).sort((a,b)=>b.m-a.m||b.psf-a.psf), list=all.slice(0,n);
+  const subs=tx.filter(r=>r.sale===2).length, matched=tx.filter(r=>r.ret), wins=matched.filter(r=>r.ret.net>0).length;
+  const anns=matched.map(r=>r.ret.ann).sort((a,b)=>a-b), medAnn=anns.length?anns[Math.floor(anns.length/2)]:null;
+  const loc=locFacts(p,w);
+  return sheet(p,{
+    ov:`<div class="pillars">
+      ${bar("Profit","pro",sc.proWhy)}
+      ${bar("Liquidity","liq",p.soldPct!=null?pct(p.soldPct,0)+" sold":p.sales12+" sold in 12 mths")}
+      ${bar("Near MRT","mrt",w+" m walk")}
+      ${bar("Shopping & amenities","am",amenWhy(p))}
+      ${bar("Primary schools","sch",p.hotSchools?"popular school ≤1 km":p.nSchools?"school ≤1 km":"none ≤1 km")}
+    </div>
+    <div class="flags">${sc.flags.map(([t,r])=>`<span class="flag ${r?"red":""}">${esc(t)}</span>`).join("")}</div>
+    <div class="keys">
+      <div><span>Units sold</span><b>${p.soldPct!=null?pct(p.soldPct,0):p.sold}</b><small>${p.units?p.sold.toLocaleString()+" of "+p.units.toLocaleString():"caveats lodged"} · ${p.sales12} in last 12 months</small></div>
+      <div><span>Vs nearby resale</span><b>${p.premium!=null?spct(p.premium):"n/a"}</b><small>${p.nearResalePsf?"$"+p.nearResalePsf.toLocaleString()+" psf nearby":""}</small></div>
+      <div><span>Sub-sale sellers in profit</span><b class="${matched.length?(wins/matched.length>=0.8?"pos":wins/matched.length<0.5?"neg":""):""}">${matched.length?wins+" of "+matched.length:"n/a"}</b><small>${medAnn!=null?"median "+pct(medAnn)+" a year":subs?subs+" sub-sales":"none yet"}</small></div>
+      <div><span>Est. rental yield</span><b>${p.yield!=null?pct(p.yield):"n/a"}</b><small>${p.rent["3"]?"3BR "+dollars(p.rent["3"][0])+"/mo nearby":""}</small></div>
+    </div>
+    <h3>Prices and market</h3>
+    <dl class="facts cols">
+      <div><dt>3BR+ psf now / at launch</dt><dd>${p.psfNow?"$"+p.psfNow.toLocaleString():"n/a"} / ${p.launchPsf?"$"+p.launchPsf.toLocaleString():"n/a"}</dd></div>
+      <div><dt>Typical 3BR price</dt><dd>${p.q3?money(p.q3):"n/a"}</dd><dd class="sub">median developer price</dd></div>
+      <div><dt>Nearby completed resale</dt><dd>${p.nearResalePsf?"$"+p.nearResalePsf.toLocaleString()+" psf (3BR+, 1.5 km)":"Too few to compare"}</dd><dd class="sub">${p.premium!=null?"This launch is "+pct(Math.abs(p.premium),0)+(p.premium>=0?" higher":" lower"):""}</dd></div>
+      <div><dt>Other new launches within 2 km</dt><dd>${p.benchPsf?"$"+p.benchPsf.toLocaleString()+" psf median":"Too few to compare"}</dd></div>
+      <div><dt>Next buyer</dt><dd>${p.upRatio!=null?`3BR ${money(p.q3)} = ${p.upRatio}× a nearby 5-room HDB (${money(p.hdb5)})`:"Too few HDB sales within 1.5 km"}</dd></div>
+      <div><dt>Other new supply within 2 km</dt><dd>${p.pipeUnits?p.pipeUnits.toLocaleString()+" units in "+p.pipeN+" project"+(p.pipeN>1?"s":""):"None"}</dd></div>
+    </dl>`,
+    px:`${calcBlock(p)}
+    <div class="blk"><h3>Latest developer price by floor and unit type</h3>
+      <div class="tw"><table class="fgrid"><tr><th>Floor</th>${types.map(t=>`<th>${t}</th>`).join("")}</tr>${grid}</table></div></div>`,
+    pj:`<div class="two"><div class="blk"><h3>Project</h3><dl class="facts">${projFacts(p,`<div><dt>Launched / ${p.top<=Math.floor(now/12)?"TOP":"expected TOP"}</dt><dd>${mlabel(now+p.launch)} / ~${p.top}${p.topsrc==="ura"?" (URA)":""}</dd>${p.top<=Math.floor(now/12)?`<dd class="sub">Completed; sales still count as sub-sales until its CSC is issued</dd>`:""}</div>`)}</dl></div>
+      <div class="blk"><h3>Location</h3><dl class="facts">${loc}</dl></div></div>`,
+    tx:`<div class="blk"><h3>3BR+ transactions and sub-sale returns</h3>
+      <div class="seg" role="group" aria-label="Unit type">${["All",...types,...(subs?["Sub-sales"]:[])].map(t=>`<button data-tf="${t}" data-pid="${p.id}" aria-pressed="${t===tf}">${t}</button>`).join("")}</div>
+      <div class="tw"><table class="txn"><tr class="grp"><th colspan="7">This sale</th><th colspan="7">Seller's purchase and return</th></tr><tr><th>Month</th><th>Type</th><th>Floor</th><th>Size</th><th>Price</th><th>Psf</th><th>Sale</th><th>Bought (est.)</th><th>Held</th><th>Gross gain</th><th>Costs</th><th>Net profit</th><th>ROI</th><th>ROI/yr</th></tr>
+      ${list.map(r=>{const t=r.ret;return `<tr><td>${mlabel(now+r.m)}</td><td>${utype(r.sqft)}</td><td>${r.floor}</td><td>${r.sqft.toLocaleString()} sf</td><td>${money(r.price)}</td><td><b>$${r.psf.toLocaleString()}</b></td><td>${SALE[r.sale]}</td>${t?`<td${r.buy.est?' class="estc"':""}>${r.buy.est?"~":""}${money(r.buy.price)} · ${r.buy.est?Math.floor((now+r.buy.m)/12)+" launch (est.)":mlabel(now+r.buy.m)}</td><td>${t.yrs.toFixed(1)} yrs</td><td class="${cls(t.gross)}">${signed(t.gross)}</td><td>${money(t.costs)}</td><td class="${cls(t.net)}"><b>${signed(t.net)}</b></td><td class="${cls(t.roi)}">${pct(t.roi)}</td><td class="${cls(t.ann)}">${pct(t.ann)}</td>`:`<td colspan="7" class="muted">${r.sale===1?"Developer sale":"Original purchase not found"}</td>`}</tr>`}).join("")}</table></div>
+      <div class="meta">Showing ${list.length} of ${all.length}. A sub-sale is matched to the earliest unclaimed developer sale of the same size and floor band at least 6 months earlier, so it may be a neighbouring unit. Sellers' costs: buyer's stamp duty at the rates when they bought (no ABSD), cost of capital, legal and agent fees, and seller's stamp duty for the holding period.</div>
+      ${all.length>n?`<button class="more" data-more="${p.id}">Show 10 more</button>`:""}</div>`});
+}
+
+Object.assign(ZH_EXACT,{"Completed":"已竣工","Under construction":"建设中","New launches":"新盘","All":"全部","★ Shortlist":"★ 收藏","Winning only":"只看优选","≤ 5 min to MRT":"步行5分钟内到地铁","Popular school":"热门小学","Freehold":"永久地契","Under $2,000 psf":"每平方尺低于$2,000","More filters":"更多筛选","Ranked results":"排名结果","Your shortlist":"我的收藏","Compare your shortlist":"比较收藏项目","Clear shortlist":"清空收藏","Score":"评分","Stage":"阶段","Region":"区域","Tenure":"地契","Units":"单位数","3BR+ psf":"三房以上每平方尺价格","Price growth a year":"年均涨幅","Liquidity":"流动性","Rental yield":"租金回报率","Walk to MRT":"步行到地铁","Primary schools within 1 km":"1公里内小学","Nearest mall":"最近商场","3BR vs 5-room HDB":"三房对比五房组屋"});
+/* ---------- navigation: tabs, quick filters, shortlist, compare, deep links ---------- */
+function qfPass(p){
+  if(QFL.has("win")&&p.sc.total<75)return false;
+  if(QFL.has("mrt5")&&walkM(p)>400)return false;
+  if(QFL.has("hot")&&!(p.hotSchools>0))return false;
+  if(QFL.has("fh")&&!p.fh)return false;
+  if(QFL.has("psf2k")&&!(p.psfNow&&p.psfNow<2000))return false;
+  return true;
+}
+const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+function saveSL(){try{localStorage.setItem("wcs-shortlist",JSON.stringify([...SL]))}catch(e){}$("slN").textContent=SL.size}
+
+function compareHTML(){
+  const ps=D.projects.filter(p=>SL.has(p.name)).sort((a,b)=>b.sc.total-a.sc.total);
+  if(ps.length<2)return "";
+  const near=p=>p.schools&&p.schools.length?`${p.schools.length} (${p.hotSchools||0} popular)`:"None";
+  const rows=[
+    ["Score",p=>{const[v,c]=verdict(p.sc.total);return `<b>${p.sc.total}</b> <span class="pill ${c}">${v}</span>`}],
+    ["Stage",p=>p.uc?(p.top<=Math.floor(D.asOf/12)?"Just completed":"Under construction")+(p.top?" · TOP ~"+p.top:""):p.top?"TOP "+yr(p):"Age unknown"],
+    ["Region",p=>`D${p.district} ${p.seg}`],
+    ["Tenure",p=>p.fh?"Freehold":p.type==="EC"?"EC (99-yr)":"99-yr"],
+    ["Units",p=>p.units?p.units.toLocaleString():"n/a"],
+    ["3BR+ psf",p=>p.psfNow?"$"+p.psfNow.toLocaleString():"n/a"],
+    ["Price growth a year",p=>p.uc?(p.premium!=null?`New launch · ${spct(p.premium)} vs nearby resale`:"New launch"):pct(p.cagr)],
+    ["Liquidity",p=>p.uc?(p.soldPct!=null?pct(p.soldPct,0)+" of units sold":"n/a"):p.resale12+" resales in 12 months"],
+    ["Rental yield",p=>pct(p.yield)],
+    ["Walk to MRT",p=>`${mins(walkM(p))} min · ${esc(p.walkMrt||p.mrt)}`],
+    ["Primary schools within 1 km",near],
+    ["Nearest mall",p=>p.mall?`${esc(p.mall[0])} · ${p.mall[1].toLocaleString()} m`:"n/a"],
+    ["3BR vs 5-room HDB",p=>p.upRatio!=null?p.upRatio+"×":"n/a"],
+  ];
+  return `<div class="cmp-h"><h2>Compare your shortlist</h2><button type="button" class="fbtn ghost" id="slClear">Clear shortlist</button></div>
+  <div class="tw"><table class="cmp"><tr><th></th>${ps.map(p=>`<th><button type="button" class="cmp-name" data-goto="${p.id}">${esc(p.name)}</button></th>`).join("")}</tr>
+  ${rows.map(([l,f])=>`<tr><td class="cmp-l">${l}</td>${ps.map(p=>`<td>${f(p)}</td>`).join("")}</tr>`).join("")}</table></div>`;
+}
+
+const _renderList=renderList;
+renderList=function(){
+  _renderList();
+  const sl=VIEW==="sl";
+  $("listTitle").textContent=sl?"Your shortlist":"Ranked results";
+  if(sl){const n=SL.size;$("counts").textContent=`${n} project${n===1?"":"s"} saved on this device`}
+  const c=$("compare"), h=sl?compareHTML():"";
+  c.hidden=!h; c.innerHTML=h;
+  document.querySelectorAll(".tabs [data-stage]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.stage===VIEW)));
+  document.querySelectorAll(".quick [data-qf]").forEach(b=>{b.setAttribute("aria-pressed",String(QFL.has(b.dataset.qf)));b.disabled=sl});
+  $("slN").textContent=SL.size;
+  tr(c); tr($("listTitle")); tr($("counts"));
+};
+
+function setView(v){
+  VIEW=v; if(v!=="sl")$("stage").value=v;
+  shown=30; renderList();
+}
+document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("[data-stage]");if(b)setView(b.dataset.stage)});
+document.querySelector(".quick").addEventListener("click",e=>{
+  const b=e.target.closest("[data-qf]"); if(!b)return;
+  const k=b.dataset.qf; QFL.has(k)?QFL.delete(k):QFL.add(k); shown=30; renderList();
+});
+$("slBtn").addEventListener("click",()=>{setView("sl");document.querySelector(".tabs").scrollIntoView({block:"start",behavior:"smooth"})});
+$("brand").addEventListener("click",e=>{e.preventDefault();openId=null;setHash(null);window.scrollTo({top:0,behavior:"smooth"})});
+
+/* shortlist stars (outside the row button) */
+$("list").addEventListener("click",e=>{
+  const s=e.target.closest("[data-star]"); if(!s)return;
+  const n=s.dataset.star; SL.has(n)?SL.delete(n):SL.add(n); saveSL();
+  const keep=window.scrollY; renderList(); window.scrollTo(0,keep);
+});
+$("compare").addEventListener("click",e=>{
+  if(e.target.closest("#slClear")){SL.clear();saveSL();renderList();return}
+  const g=e.target.closest("[data-goto]"); if(!g)return;
+  openId=+g.dataset.goto; renderList(); setHash(openId);
+  const el=document.getElementById("p"+openId); if(el)el.scrollIntoView({block:"start",behavior:"smooth"});
+});
+
+/* deep links: #jadescape opens that project's fact sheet */
+function setHash(id){
+  try{const p=id!=null&&D.projects.find(x=>x.id===id);history.replaceState(null,"",p?"#"+slug(p.name):location.pathname+location.search)}catch(e){}
+}
+$("list").addEventListener("click",e=>{if(e.target.closest(".row"))setHash(openId)});
+function openFromHash(){
+  let h=""; try{h=decodeURIComponent(location.hash.slice(1))}catch(e){}
+  if(!h||h==="top")return;
+  const p=D.projects.find(x=>slug(x.name)===h); if(!p)return;
+  VIEW=p.uc?"uc":"done"; $("stage").value=VIEW;
+  if(!filtered().includes(p)){VIEW="all";$("stage").value="all";$("old").checked=true;$("big").checked=false;$("school").checked=false;$("mrt").value=2000}
+  openId=p.id; const i=filtered().indexOf(p); if(i>=shown)shown=i+1; renderList();
+  setTimeout(()=>{const el=document.getElementById("p"+p.id);if(el)el.scrollIntoView({block:"start"})},50);
+}
+window.addEventListener("hashchange",openFromHash);
+
+["showall","resetf"].forEach(id=>$(id).addEventListener("click",()=>{VIEW=$("stage").value;QFL.clear();renderList()}));
+
+/* "More filters" works at every width; back to top */
+$("filters").classList.add("collapsed");
+const tt=$("totop");
+window.addEventListener("scroll",()=>{tt.hidden=window.scrollY<900},{passive:true});
+tt.addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));
+
+if(D){ $("slN").textContent=SL.size; renderList(); openFromHash(); tr(document.body); }
+</script>
+<script>
+/* ---------- Visuals view: each condo's statistics as pictures ---------- */
+(function(){
+if(typeof renderList!=="function"||typeof D==="undefined")return;
+const css=`
+.vtabs{display:inline-flex;border:1px solid var(--accent);border-radius:999px;padding:2px;gap:2px;justify-self:start}
+.vtabs button{font:inherit;font-size:13px;font-weight:600;border:0;border-radius:999px;padding:6px 16px;background:transparent;color:var(--accent);cursor:pointer}
+.vtabs button[aria-pressed=true]{background:var(--accent);color:var(--surface)}
+.vtabs button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.vis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:22px 28px}
+.vis figure{margin:0;display:grid;gap:6px;align-content:start;border-top:1px solid var(--line);padding-top:12px;min-width:0}
+.vis figure.wide{grid-column:1/-1}
+.vis h4{margin:0;font-family:var(--display);font-weight:600;font-size:16px;color:var(--ink)}
+.vis figcaption{font-size:12.5px;color:var(--muted);line-height:1.45;max-width:62ch}
+.vis svg{width:100%;height:auto;display:block;overflow:visible}
+.vis svg text{font-family:var(--body);fill:var(--muted);font-size:11px}
+.vis svg text.v{fill:var(--ink);font-weight:600}
+.vis svg text.big{font-family:var(--display);font-weight:800;fill:var(--ink)}
+.vis .ax{stroke:var(--line);stroke-width:1}
+.vis .ring{fill:none;stroke:var(--line);stroke-dasharray:3 4}
+.vis .key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted)}
+.vis .key span{display:inline-flex;align-items:center;gap:6px}
+.vis .key i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.vis .score-wrap{display:grid;grid-template-columns:minmax(150px,190px) 1fr;gap:18px;align-items:center}
+.vis .score-wrap svg{max-width:190px}
+.vis .walk svg{max-width:460px;justify-self:center}
+.vis .plist{display:grid;gap:7px;margin:0;padding:0;list-style:none;font-size:13px}
+.vis .plist li{display:grid;grid-template-columns:12px 1fr auto;gap:8px;align-items:center}
+.vis .plist i{width:10px;height:10px;border-radius:2px}
+.vis .plist b{font-variant-numeric:tabular-nums}
+.vis .bullets{display:grid;gap:14px}
+.vis .bl{display:grid;gap:3px}
+.vis .bl .top{display:flex;justify-content:space-between;gap:10px;font-size:13px}
+.vis .bl .top b{font-variant-numeric:tabular-nums}
+.vis .bl.na .top b{color:var(--muted);font-weight:500}
+.vis .empty{font-size:13px;color:var(--muted);padding:14px 0}
+@media (max-width:520px){.vis .score-wrap{grid-template-columns:1fr;justify-items:center}.vis .plist{width:100%}}
+`;
+const st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
+if(typeof ZH_EXACT==="object")Object.assign(ZH_EXACT,{
+"Numbers":"数字","Visuals":"图表","Score":"评分","How the score is built":"评分构成",
+"Walking distance":"步行距离","Price per sq ft over time":"每平方尺价格走势","What past sellers made":"过往卖家的回报",
+"Resales a year":"每年转售量","Sales a year":"每年成交量","Latest price by floor":"各楼层最新价格","Value checks":"价值检查",
+"Rental yield":"租金回报率","Next buyer: price vs 5-room HDB":"下一位买家：价格对比五房组屋","Discount to new launches nearby":"相对附近新盘的折扣",
+"New units coming within 2 km":"2公里内即将落成的单位","Price growth a year":"每年价格增长","Units sold":"已售单位","Premium over nearby resale":"相对附近转售的溢价",
+"MRT":"地铁","New MRT":"新地铁","Mall":"购物中心","Supermarket":"超市","Hawker":"小贩中心","School":"小学","Popular school":"热门小学",
+"Profit":"盈利","Liquidity":"流动性","Near MRT":"靠近地铁","Shopping & amenities":"购物与配套","Primary schools":"小学",
+"In profit":"盈利","Loss":"亏损","Median":"中位数","Not enough data":"数据不足","No resales traced yet":"尚未追踪到转售",
+"Winning":"赢家","Watchlist":"观察","Avoid":"避开","now":"现在","5 min":"5分钟","10 min":"10分钟","15 min":"15分钟",
+"Each dot is one 3BR+ sale; the line is the median for each half-year.":"每个点是一宗三房以上成交；线条为每半年中位数。",
+"Each dot is one seller whose purchase was traced, placed by net return a year after all costs.":"每个点是一位追踪到买入价的卖家，按扣除所有成本后的每年净回报排列。",
+"Rings are 5, 10 and 15 minutes on foot. MRT uses the walking route; the rest are straight-line distances.":"圆圈代表步行5、10和15分钟。地铁按步行路线计算，其余为直线距离。",
+"Colour shows the latest sale price per sq ft for each floor band and unit type. Stronger colour is dearer.":"颜色代表各楼层段和户型的最新每平方尺成交价，颜色越浓越贵。",
+"The marker shows this project. Green is the good end, red the warning zone.":"标记为本项目位置。绿色为理想区间，红色为警示区间。",
+"Shares of 100 points, with your current weighting.":"按当前权重，满分100分的构成。"
+});
+const KEYS=["pro","liq","mrt","am","sch"], PN={pro:"Profit",liq:"Liquidity",mrt:"Near MRT",am:"Shopping & amenities",sch:"Primary schools"};
+const TC={"3BR":"var(--accent)","4BR":"var(--gold)","5BR+":"var(--k3)"};
+const f0=v=>Math.round(v).toLocaleString(), e=s=>esc(s);
+const arc=(cx,cy,r,a0,a1)=>{const p=a=>[cx+r*Math.cos(a),cy+r*Math.sin(a)],[x0,y0]=p(a0),[x1,y1]=p(a1);return `M${x0.toFixed(1)} ${y0.toFixed(1)}A${r} ${r} 0 ${a1-a0>Math.PI?1:0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`};
+
+function scoreFig(p){
+  const sc=p.sc, W=WEIGHTS[WKEY]; let a=-Math.PI/2, segs="";
+  KEYS.forEach((k,i)=>{const v=wv(sc.s,k); if(v<=0.3)return; const a1=a+2*Math.PI*v/100-0.025;
+    segs+=`<path d="${arc(90,90,72,a,Math.max(a+0.01,a1))}" stroke="var(--k${i+1})" stroke-width="18" fill="none"><title>${PN[k]} ${v.toFixed(0)}/${W[k]}</title></path>`; a+=2*Math.PI*v/100});
+  const [vt,vc]=verdict(sc.total);
+  return `<figure><h4>How the score is built</h4>
+   <div class="score-wrap"><svg viewBox="0 0 180 180" role="img" aria-label="Score ${sc.total} of 100">
+    <circle cx="90" cy="90" r="72" fill="none" stroke="var(--line)" stroke-width="18"/>${segs}
+    <text x="90" y="96" text-anchor="middle" class="big" style="font-size:44px">${sc.total}</text>
+    <text x="90" y="120" text-anchor="middle" class="v" style="fill:var(--${vc==="win"?"good":vc==="watch"?"warn":"bad"})">${vt}</text></svg>
+   <ul class="plist">${KEYS.map((k,i)=>`<li><i style="background:var(--k${i+1})"></i><span>${PN[k]}</span><b>${wv(sc.s,k).toFixed(0)}<span style="color:var(--muted);font-weight:400">/${W[k]}</span></b></li>`).join("")}</ul></div>
+   <figcaption>Shares of 100 points, with your current weighting.</figcaption></figure>`;
+}
+
+function walkFig(p){
+  const S=300,c=S/2,R=128,MAXD=1200, rr=d=>R*Math.min(d,MAXD*1.15)/MAXD;
+  const pts=[], add=(d,ang,kind,label)=>{if(d!=null&&isFinite(d))pts.push({d,ang,kind,label})};
+  add(walkM(p),-90,"MRT",(p.walkMrt||p.mrt||"")+" "+walkM(p)+" m");
+  if(p.fut)add(p.fut[2],-50,"New MRT",p.fut[0]+" "+p.fut[2]+" m");
+  if(p.mall)add(p.mall[1],0,"Mall",p.mall[0]+" "+p.mall[1]+" m");
+  if(p.supM!=null)add(p.supM,40,"Supermarket","Supermarket "+p.supM+" m");
+  if(p.hawkM!=null)add(p.hawkM,80,"Hawker",(p.hawk||"Hawker")+" "+p.hawkM+" m");
+  const sch=(p.schools||[]).slice().sort((a,b)=>a[1]-b[1]).slice(0,6);
+  sch.forEach((s,i)=>add(s[1],125+i*(130/Math.max(1,sch.length-1||1)),s[2]?"Popular school":"School",s[0]+" "+s[1]+" m"));
+  const COL={"MRT":"var(--k3)","New MRT":"var(--k3)","Mall":"var(--k4)","Supermarket":"var(--k4)","Hawker":"var(--k4)","School":"var(--k5)","Popular school":"var(--k5)"};
+  const dot=q=>{const a=q.ang*Math.PI/180,x=c+rr(q.d)*Math.cos(a),y=c+rr(q.d)*Math.sin(a),big=q.kind==="MRT"||q.kind==="Mall",hollow=q.kind==="New MRT"||q.kind==="School";
+    const lx=x+(Math.cos(a)>=0?9:-9), anchor=Math.cos(a)>=0.2?"start":Math.cos(a)<=-0.2?"end":"middle", ly=y+(Math.abs(Math.cos(a))<0.2?(Math.sin(a)<0?-10:16):4);
+    return `<line x1="${c}" y1="${c}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${COL[q.kind]}" stroke-opacity=".35"/>
+     <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${big?7:5.5}" fill="${hollow?"var(--surface)":COL[q.kind]}" stroke="${COL[q.kind]}" stroke-width="2"><title>${e(q.label)}</title></circle>
+     ${big||q.kind==="Popular school"?`<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anchor}" class="v notr" style="font-size:10.5px">${e(q.kind==="MRT"?(p.walkMrt||p.mrt||""):q.kind==="Mall"?p.mall[0]:q.label.replace(/ \d+ m$/,""))}</text>`:""}`};
+  const rings=[[400,"5 min"],[800,"10 min"],[1200,"15 min"]].map(([d,l])=>{const a=103*Math.PI/180;return `<circle cx="${c}" cy="${c}" r="${rr(d).toFixed(1)}" class="ring"/><text x="${(c+rr(d)*Math.cos(a)).toFixed(1)}" y="${(c+rr(d)*Math.sin(a)+12).toFixed(1)}" text-anchor="middle" style="font-size:10px">${l}</text>`}).join("");
+  const kinds=[["MRT","var(--k3)",0],["New MRT","var(--k3)",1],["Mall","var(--k4)",0],["Supermarket","var(--k4)",0],["Hawker","var(--k4)",0],["Popular school","var(--k5)",0],["School","var(--k5)",1]].filter(k=>pts.some(q=>q.kind===k[0]));
+  return `<figure class="walk"><h4>Walking distance</h4>
+   <svg viewBox="-95 0 ${S+190} ${S+14}" role="img" aria-label="Distances to MRT, shops and schools">${rings}
+    ${pts.sort((a,b)=>b.d-a.d).map(dot).join("")}
+    <rect x="${c-9}" y="${c-9}" width="18" height="18" rx="3" fill="var(--ink)"><title>${e(p.name)}</title></rect></svg>
+   <div class="key">${kinds.map(([k,col,h])=>`<span><i style="${h?`border:2px solid ${col};background:var(--surface)`:`background:${col}`}"></i>${k}</span>`).join("")}</div>
+   <figcaption>Rings are 5, 10 and 15 minutes on foot. MRT uses the walking route; the rest are straight-line distances.</figcaption></figure>`;
+}
+
+function priceFig(p,tx){
+  const rows=tx.filter(r=>r.psf>0&&r.m!=null);
+  if(rows.length<2)return `<figure class="wide"><h4>Price per sq ft over time</h4><p class="empty">Not enough data</p></figure>`;
+  const W=(window.innerWidth||900)<640?380:900,H=W<500?200:270,L=48,Rr=12,T=12,B=26, m0=Math.min(...rows.map(r=>r.m)), m1=Math.max(0,...rows.map(r=>r.m));
+  const ps=rows.map(r=>r.psf).sort((a,b)=>a-b), lo=pctile(ps,.01)*0.95, hi=pctile(ps,.99)*1.05;
+  const X=m=>L+(W-L-Rr)*(m-m0)/Math.max(1,m1-m0), Y=v=>T+(H-T-B)*(1-(clamp(v,lo,hi)-lo)/(hi-lo));
+  const step=(hi-lo)>1200?500:(hi-lo)>500?200:100, gy=[];for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step)gy.push(v);
+  const now=D.asOf, yrs=[];for(let y=Math.ceil((now+m0)/12);y<=Math.floor((now+m1)/12);y++)yrs.push(y);
+  const ystep=Math.max(1,Math.ceil(yrs.length/8));
+  const buckets={};rows.forEach(r=>{const b=Math.floor((now+r.m)/6);(buckets[b]=buckets[b]||[]).push(r.psf)});
+  const line=Object.keys(buckets).map(Number).sort((a,b)=>a-b).filter(b=>buckets[b].length>=2).map(b=>[X(b*6+3-now),Y(pctile(buckets[b],.5))]);
+  const types=["3BR","4BR","5BR+"].filter(t=>rows.some(r=>utype(r.sqft)===t));
+  return `<figure class="wide"><h4>Price per sq ft over time</h4>
+   <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Price per square foot of each sale over time">
+    ${gy.map(v=>`<line x1="${L}" x2="${W-Rr}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" class="ax"/><text x="${L-6}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end" class="notr">$${f0(v)}</text>`).join("")}
+    ${yrs.filter((y,i)=>i%ystep===0).map(y=>`<text x="${X(y*12-now).toFixed(1)}" y="${H-6}" text-anchor="middle" class="notr">${y}</text>`).join("")}
+    ${rows.map(r=>`<circle cx="${X(r.m).toFixed(1)}" cy="${Y(r.psf).toFixed(1)}" r="3" fill="${TC[utype(r.sqft)]}" fill-opacity=".55"><title>${mlabel(now+r.m)} · ${utype(r.sqft)} · ${r.floor} · $${f0(r.psf)} psf · ${money(r.price)}</title></circle>`).join("")}
+    ${line.length>1?`<polyline points="${line.map(q=>q.map(v=>v.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round"/>`:""}
+   </svg>
+   <div class="key">${types.map(t=>`<span><i style="background:${TC[t]}"></i>${t}</span>`).join("")}<span><i style="background:var(--ink);border-radius:1px;height:3px;width:14px"></i>Median</span></div>
+   <figcaption>Each dot is one 3BR+ sale; the line is the median for each half-year.</figcaption></figure>`;
+}
+
+function sellerFig(tx){
+  const real=tx.filter(r=>r.ret&&!r.buy.est), m=real.length>=3?real:tx.filter(r=>r.ret);
+  if(!m.length)return `<figure><h4>What past sellers made</h4><p class="empty">No resales traced yet</p></figure>`;
+  const W=340,H=150,L=8,Rr=8, lo=-0.10, hi=0.20, X=v=>L+(W-L-Rr)*(clamp(v,lo,hi)-lo)/(hi-lo);
+  const anns=m.map(r=>r.ret.ann).sort((a,b)=>a-b), med=pctile(anns,.5), wins=m.filter(r=>r.ret.net>0).length;
+  const cols={};const dots=m.slice().sort((a,b)=>a.ret.ann-b.ret.ann).map(r=>{const bx=Math.round(X(r.ret.ann)/7);cols[bx]=(cols[bx]||0)+1;const k=cols[bx],y=78+((k%2?1:-1)*Math.ceil((k-1)/2))*7.5;
+    return `<circle cx="${X(r.ret.ann).toFixed(1)}" cy="${clamp(y,14,128).toFixed(1)}" r="3.3" fill="var(--${r.ret.net>0?"good":"bad"})" fill-opacity=".8"><title>Sold ${mlabel(D.asOf+r.m)} · held ${r.ret.yrs.toFixed(1)} yrs · net ${signed(r.ret.net)} · ${pct(r.ret.ann)} a year</title></circle>`}).join("");
+  const ticks=[-0.1,-0.05,0,0.05,0.1,0.15,0.2];
+  return `<figure><h4>What past sellers made</h4>
+   <svg viewBox="0 0 ${W} ${H+18}" role="img" aria-label="${wins} of ${m.length} sellers made a profit">
+    <rect x="${X(lo)}" y="8" width="${(X(0)-X(lo)).toFixed(1)}" height="${H-16}" fill="var(--bad)" fill-opacity=".07"/>
+    <line x1="${X(0).toFixed(1)}" x2="${X(0).toFixed(1)}" y1="6" y2="${H-6}" stroke="var(--muted)"/>
+    ${dots}
+    <line x1="${X(med).toFixed(1)}" x2="${X(med).toFixed(1)}" y1="4" y2="${H-4}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="4 3"/>
+    <text x="${X(med).toFixed(1)}" y="${H+2}" text-anchor="middle" class="v notr">${pct(med)}</text>
+    ${ticks.map(t=>`<text x="${X(t).toFixed(1)}" y="${H+16}" text-anchor="middle" class="notr" style="font-size:10px">${t>0?"+":""}${Math.round(t*100)}%</text>`).join("")}
+   </svg>
+   <div class="key"><span><i style="background:var(--good)"></i>In profit</span><b class="notr" style="font-weight:600;color:var(--ink)">${wins}/${m.length}</b><span><i style="background:var(--bad)"></i>Loss</span><b class="notr" style="font-weight:600;color:var(--ink)">${m.length-wins}</b><span><i style="background:var(--ink);border-radius:1px;height:3px;width:14px"></i>Median</span></div>
+   <figcaption>Each dot is one seller whose purchase was traced, placed by net return a year after all costs.</figcaption></figure>`;
+}
+
+function liqFig(p,tx){
+  const now=D.asOf, yNow=Math.floor(now/12), yrs=[];for(let y=yNow-5;y<=yNow;y++)yrs.push(y);
+  const cnt=yrs.map(y=>tx.filter(r=>(p.uc?true:r.sale===3)&&Math.floor((now+r.m)/12)===y).length), mx=Math.max(1,...cnt);
+  const W=340,H=150,bw=(W-20)/yrs.length;
+  return `<figure><h4>${p.uc?"Sales a year":"Resales a year"}</h4>
+   <svg viewBox="0 0 ${W} ${H+18}" role="img" aria-label="Number of sales each year">
+    <line x1="0" x2="${W}" y1="${H}" y2="${H}" class="ax"/>
+    ${yrs.map((y,i)=>{const h=(H-22)*cnt[i]/mx,x=10+i*bw+bw*0.18,partial=y===yNow;
+      return `<rect x="${x.toFixed(1)}" y="${(H-h).toFixed(1)}" width="${(bw*0.64).toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="var(--k2)" fill-opacity="${partial?.45:1}"><title>${y}: ${cnt[i]}</title></rect>
+       <text x="${(x+bw*0.32).toFixed(1)}" y="${(H-h-5).toFixed(1)}" text-anchor="middle" class="v notr">${cnt[i]}</text>
+       <text x="${(x+bw*0.32).toFixed(1)}" y="${H+14}" text-anchor="middle" class="notr">${partial?"'"+String(y).slice(2)+"*":y}</text>`}).join("")}
+   </svg>
+   <figcaption class="notr">${p.units?`${p.units.toLocaleString()} units in the project. `:""}* ${yNow} is the year to date.</figcaption></figure>`;
+}
+
+function heatFig(tx){
+  const types=["3BR","4BR","5BR+"].filter(t=>tx.some(r=>utype(r.sqft)===t));
+  const floors=[...new Set(tx.map(r=>r.floor))].filter(f=>f&&f!=="-").sort((a,b)=>floorMid(b)-floorMid(a)).slice(0,14);
+  if(!types.length||!floors.length)return "";
+  const cell={};floors.forEach(f=>types.forEach(t=>{const c=tx.filter(r=>r.floor===f&&utype(r.sqft)===t).sort((a,b)=>b.m-a.m)[0];if(c)cell[f+t]=c}));
+  const v=Object.values(cell).map(c=>c.psf), lo=Math.min(...v), hi=Math.max(...v);
+  const W=340,L=52,ch=22,cw=(W-L)/types.length,H=floors.length*ch+22;
+  return `<figure><h4>Latest price by floor</h4>
+   <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Latest price per square foot by floor and unit type">
+    ${types.map((t,j)=>`<text x="${(L+j*cw+cw/2).toFixed(1)}" y="12" text-anchor="middle" class="v">${t}</text>`).join("")}
+    ${floors.map((f,i)=>`<text x="${L-6}" y="${(22+i*ch+ch/2+4).toFixed(1)}" text-anchor="end" class="notr">${e(f)}</text>`+types.map((t,j)=>{const c=cell[f+t],x=L+j*cw+1,y=22+i*ch+1;
+      if(!c)return `<rect x="${x.toFixed(1)}" y="${y}" width="${(cw-2).toFixed(1)}" height="${ch-2}" rx="3" fill="var(--line)" fill-opacity=".35"/>`;
+      const k=hi>lo?(c.psf-lo)/(hi-lo):.5, pc=Math.round(15+75*k);
+      return `<rect x="${x.toFixed(1)}" y="${y}" width="${(cw-2).toFixed(1)}" height="${ch-2}" rx="3" fill="color-mix(in srgb, var(--accent) ${pc}%, var(--surface))"><title>${f} ${t}: $${f0(c.psf)} psf · ${money(c.price)} · ${mlabel(D.asOf+c.m)}</title></rect>
+        <text x="${(x+cw/2-1).toFixed(1)}" y="${(y+ch/2+3).toFixed(1)}" text-anchor="middle" class="notr" style="font-size:10.5px;font-weight:600;fill:${pc>55?"var(--surface)":"var(--ink)"}">$${f0(c.psf)}</text>`}).join("")).join("")}
+   </svg>
+   <figcaption>Colour shows the latest sale price per sq ft for each floor band and unit type. Stronger colour is dearer.</figcaption></figure>`;
+}
+
+/* bullet chart: value on a scale with good / warning zones */
+function bullet(label,val,txt,min,max,zones){
+  const W=320,H=22,X=v=>W*(clamp(v,min,max)-min)/(max-min);
+  const z=zones.map(([a,b,col])=>`<rect x="${X(a).toFixed(1)}" y="7" width="${(X(b)-X(a)).toFixed(1)}" height="8" fill="var(--${col})" fill-opacity="${col==="line"?1:.28}"/>`).join("");
+  return `<div class="bl${val==null?" na":""}"><div class="top"><span>${label}</span><b class="notr">${val==null?"n/a":txt}</b></div>
+   <svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><rect x="0" y="7" width="${W}" height="8" rx="4" fill="var(--line)"/>${z}
+    ${val==null?"":`<rect x="${(X(val)-2).toFixed(1)}" y="1" width="4" height="20" rx="1.5" fill="var(--ink)"/>`}</svg></div>`;
+}
+function valueFig(p){
+  const sc=p.sc, b=[];
+  if(p.uc){
+    b.push(bullet("Units sold",p.soldPct,pct(p.soldPct,0),0,1,[[0,.5,"bad"],[.9,1,"good"]]));
+    b.push(bullet("Premium over nearby resale",p.premium,spct(p.premium??0),-0.1,0.8,[[-.1,.2,"good"],[.45,.8,"bad"]]));
+  }else{
+    b.push(bullet("Price growth a year",p.cagr,pct(p.cagr),-0.02,0.10,[[-.02,0,"bad"],[.06,.10,"good"]]));
+    b.push(bullet("Rental yield",p.yield,pct(p.yield),0.01,0.05,[[.01,.025,"bad"],[.035,.05,"good"]]));
+    b.push(bullet("Discount to new launches nearby",sc.disc,sc.disc==null?"":spct(sc.disc),-0.2,0.5,[[-.2,.1,"bad"],[.25,.5,"good"]]));
+  }
+  b.push(bullet("Next buyer: price vs 5-room HDB",p.upRatio,p.upRatio+"×",1,4.5,[[1,2.2,"good"],[3.2,4.5,"bad"]]));
+  b.push(bullet("New units coming within 2 km",p.pipeUnits??0,(p.pipeUnits??0).toLocaleString(),0,6000,[[0,1000,"good"],[3000,6000,"bad"]]));
+  return `<figure><h4>Value checks</h4><div class="bullets">${b.join("")}</div>
+   <figcaption>The marker shows this project. Green is the good end, red the warning zone.</figcaption></figure>`;
+}
+
+function visual(p){
+  const tx=byProj[p.id]||[];
+  return `<div class="vis">${scoreFig(p)}${walkFig(p)}${priceFig(p,tx)}${sellerFig(tx)}${liqFig(p,tx)}${heatFig(tx)}${valueFig(p)}</div>`;
+}
+/* Visuals is one more tab in each fact sheet */
+if(typeof DTABS!=="undefined"&&typeof sheet==="function"){
+  if(!DTABS.some(t=>t[0]==="vz"))DTABS.splice(1,0,["vz","Visuals"]);
+  const origSheet=sheet;
+  const ws=function(p,P){try{P.vz=visual(p)}catch(err){console.error(err);P.vz=`<p class="empty">Not enough data</p>`}return origSheet(p,P)};
+  try{sheet=ws}catch(err){window.sheet=ws}
+  if(D&&openId!=null)renderList();
+}
+})();
+</script>
+</body></html>
