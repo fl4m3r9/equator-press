@@ -8,7 +8,7 @@
 harden can be run again at any time. It must run after ANY change to a page's inline scripts, because
 the rules list a fingerprint of each script and the browser blocks scripts that are not on the list.
 """
-import base64, glob, hashlib, json, os, re, socket, ssl, sys, time, urllib.error, urllib.request
+import base64, hashlib, json, os, re, socket, ssl, sys, time, urllib.error, urllib.request
 from html.parser import HTMLParser
 
 SITE = 'xyzack.co'
@@ -94,9 +94,12 @@ def read(path):
 
 
 def pages(root):
-    root = os.path.abspath(root)                            # so that '.' is not taken for a hidden folder
-    found = glob.glob(os.path.join(root, '*.html')) + glob.glob(os.path.join(root, '*', '*.html'))
-    return sorted(p for p in found if not os.path.basename(os.path.dirname(p)).startswith('.'))
+    """Every published page at any depth, leaving out hidden folders such as .condo-kit."""
+    found = []
+    for base, dirs, files in os.walk(os.path.abspath(root)):
+        dirs[:] = [d for d in dirs if not d.startswith('.') and d != 'node_modules']
+        found += [os.path.join(base, f) for f in files if f.endswith('.html')]
+    return sorted(found)
 
 
 def strip(html):

@@ -31,6 +31,20 @@ class Guard(unittest.TestCase):
             finally:
                 os.chdir(old)
 
+    def test_deep_archive_pages_are_covered_and_hidden_folders_are_not(self):
+        with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()):
+            deep, kit = os.path.join(d, 'herald', '2026', '12', 'index.html'), os.path.join(d, '.condo-kit', 'page_body.html')
+            for path in (deep, kit):
+                os.makedirs(os.path.dirname(path))
+                with open(path, 'w') as f:
+                    f.write(PAGE % '')
+            g.harden(d)
+            self.assertIn(g.START, g.read(deep))
+            self.assertNotIn(g.START, g.read(kit))
+            with open(deep, 'w') as f:
+                f.write(PAGE % '<input type="password">')
+            self.assertEqual(g.check(d), 1)
+
     def test_changed_script_is_caught(self):
         self.assertEqual(self.run_check(raw=g.hardened(PAGE % '').replace('var a=1', 'var a=2'))[0], 1)
 
