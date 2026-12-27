@@ -12,6 +12,9 @@ import base64, hashlib, json, os, re, socket, ssl, sys, time, urllib.error, urll
 from html.parser import HTMLParser
 
 SITE = 'xyzack.co'
+# XY has been asked to turn on Enforce HTTPS. While that is pending it is a warning, so the daily watch
+# only emails about something new. Set to False once it is on, so that losing it again is an alert.
+HTTPS_PENDING = True
 START, END = '<!--site-guard-->', '<!--/site-guard-->'
 SCRIPT_HOSTS = ('https://www.googletagmanager.com', 'https://www.googleadservices.com', 'https://www.google.com')
 CONNECT_HOSTS = SCRIPT_HOSTS + (
@@ -273,7 +276,7 @@ def watch(root, here):
         problems.append(f'could not check the domain or certificate ({e})')
     try:
         r = get(f'http://{SITE}/', urllib.request.build_opener(NoRedirect))
-        problems.append(f'http://{SITE} opens without encryption ({r.status}): turn on Enforce HTTPS in the GitHub Pages settings')
+        (notes if HTTPS_PENDING else problems).append(f'http://{SITE} opens without encryption ({r.status}): turn on Enforce HTTPS in the GitHub Pages settings')
     except urllib.error.HTTPError as e:
         if not (e.code in (301, 302, 307, 308) and e.headers.get('Location', '').startswith('https://')):
             problems.append(f'http://{SITE} does not forward to https (answer {e.code})')
