@@ -12,9 +12,9 @@ import base64, hashlib, json, os, re, socket, ssl, sys, time, urllib.error, urll
 from html.parser import HTMLParser
 
 SITE = 'xyzack.co'
-# XY has been asked to turn on Enforce HTTPS. While that is pending it is a warning, so the daily watch
+# Enforce HTTPS was turned on 27 Dec 2026. Set True only while it is pending, so the daily watch
 # only emails about something new. Set to False once it is on, so that losing it again is an alert.
-HTTPS_PENDING = True
+HTTPS_PENDING = False
 START, END = '<!--site-guard-->', '<!--/site-guard-->'
 SCRIPT_HOSTS = ('https://www.googletagmanager.com', 'https://www.googleadservices.com', 'https://www.google.com')
 CONNECT_HOSTS = SCRIPT_HOSTS + (
