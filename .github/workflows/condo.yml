@@ -24,6 +24,8 @@ jobs:
           rm -f .token
       - name: Put it on the site
         run: python3 .condo-kit/inject_condo.py .
+      - name: Site guard
+        run: python3 .github/guard/site_guard.py harden . && python3 .github/guard/site_guard.py check .
       - name: Commit
         run: |
           git config user.name "Condo screener bot"
